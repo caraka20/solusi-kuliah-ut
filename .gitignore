@@ -9,3 +9,6 @@ out/
 public/pdf.worker.min.mjs
 
 *.tsbuildinfo
+# Database antrean artikel lokal
+storage/admin/*.db*
+storage/admin/*.sqlite*
