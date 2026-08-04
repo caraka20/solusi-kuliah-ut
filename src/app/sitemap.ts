@@ -1,9 +1,97 @@
 import type { MetadataRoute } from "next";
+
 import { siteConfig } from "@/data/site";
 import { getAllArticles } from "@/lib/mdx";
 
-export default function sitemap(): MetadataRoute.Sitemap {
-  const pages = ["", "/tuton", "/karil", "/metode-penelitian", "/testimoni", "/contoh-hasil", "/artikel"];
-  const articles = getAllArticles({ activeOnly: true }).map(({ meta }) => ({ url: `${siteConfig.url}/artikel/${meta.slug}`, lastModified: new Date(meta.publishedAt) }));
-  return [...pages.map((path) => ({ url: `${siteConfig.url}${path}`, lastModified: new Date(), changeFrequency: path === "/artikel" ? "daily" as const : "weekly" as const, priority: path === "" ? 1 : .8 })), ...articles];
+type StaticPage = {
+  path: string;
+  changeFrequency:
+    | "daily"
+    | "weekly"
+    | "monthly";
+  priority: number;
+};
+
+const staticPages: StaticPage[] = [
+  {
+    path: "",
+    changeFrequency: "weekly",
+    priority: 1,
+  },
+  {
+    path: "/tuton",
+    changeFrequency: "weekly",
+    priority: 0.8,
+  },
+  {
+    path: "/karil",
+    changeFrequency: "weekly",
+    priority: 0.8,
+  },
+  {
+    path: "/metode-penelitian",
+    changeFrequency: "weekly",
+    priority: 0.8,
+  },
+  {
+    path: "/testimoni",
+    changeFrequency: "weekly",
+    priority: 0.8,
+  },
+  {
+    path: "/contoh-hasil",
+    changeFrequency: "weekly",
+    priority: 0.8,
+  },
+  {
+    path: "/artikel",
+    changeFrequency: "daily",
+    priority: 0.8,
+  },
+];
+
+function parseValidDate(
+  value?: string,
+): Date | undefined {
+  if (!value) {
+    return undefined;
+  }
+
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) {
+    return undefined;
+  }
+
+  return date;
+}
+
+export default function sitemap():
+  MetadataRoute.Sitemap {
+  const pages: MetadataRoute.Sitemap =
+    staticPages.map((page) => ({
+      url: `${siteConfig.url}${page.path}`,
+      changeFrequency: page.changeFrequency,
+      priority: page.priority,
+    }));
+
+  const articles: MetadataRoute.Sitemap =
+    getAllArticles({
+      activeOnly: true,
+    }).map(({ meta }) => {
+      const lastModified = parseValidDate(
+        meta.updatedAt || meta.publishedAt,
+      );
+
+      return {
+        url: `${siteConfig.url}/artikel/${meta.slug}`,
+        ...(lastModified
+          ? {
+              lastModified,
+            }
+          : {}),
+      };
+    });
+
+  return [...pages, ...articles];
 }

@@ -2,28 +2,49 @@ name: Validate and deploy
 
 on:
   push:
-    branches: [main]
+    branches:
+      - main
+
+    paths:
+      - "content/**"
+      - "src/**"
+      - "public/**"
+      - "scripts/**"
+      - "package.json"
+      - "package-lock.json"
+      - "next.config.*"
+      - "tsconfig.json"
+      - "postcss.config.*"
+      - "ecosystem.config.cjs"
+      - ".github/workflows/deploy.yml"
+
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 concurrency:
-  group: production-deploy
+  group: jasatugas-production
   cancel-in-progress: true
 
 jobs:
   validate:
+    name: Validate project
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+
     steps:
-      - name: Checkout
+      - name: Checkout repository
         uses: actions/checkout@v4
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: "22.20.0"
           cache: npm
 
       - name: Install dependencies
-        run: npm install
+        run: npm ci --no-audit --no-fund
 
       - name: Type check
         run: npm run typecheck
@@ -31,14 +52,20 @@ jobs:
       - name: Lint
         run: npm run lint
 
-      - name: Build
+      - name: Build production
         run: npm run build
 
   deploy:
+    name: Deploy to VPS
     needs: validate
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     environment: production
+
     steps:
+      - name: Tunggu batch artikel
+        run: sleep 300
+
       - name: Deploy through SSH
         uses: appleboy/ssh-action@v1.2.2
         with:
@@ -47,17 +74,46 @@ jobs:
           port: ${{ secrets.VPS_PORT }}
           key: ${{ secrets.VPS_SSH_KEY }}
           script_stop: true
+
           script: |
-            set -e
-            APP_DIR=/var/www/jasatugas.mhsut.com
+            set -Eeuo pipefail
+
+            APP_DIR="/var/www/jasatugas.mhsut.com"
+
+            echo "Masuk ke folder aplikasi"
             cd "$APP_DIR"
+
+            echo "Mengambil commit terbaru"
             git fetch origin main
             git reset --hard origin/main
-            npm install
+
+            echo "Memasang dependency"
+            npm ci --no-audit --no-fund
+
+            echo "Membangun aplikasi"
             npm run build
-            cp -r public .next/standalone/
+
+            echo "Menyalin aset ke standalone build"
+            rm -rf .next/standalone/public
+            cp -R public .next/standalone/public
+
             mkdir -p .next/standalone/.next
-            cp -r .next/static .next/standalone/.next/
+            rm -rf .next/standalone/.next/static
+            cp -R .next/static .next/standalone/.next/static
+
+            echo "Menjalankan aplikasi melalui PM2"
             pm2 startOrReload ecosystem.config.cjs --env production
             pm2 save
-            curl --fail --silent http://127.0.0.1:3010/api/health
+
+            echo "Menunggu aplikasi siap"
+            sleep 5
+
+            echo "Memeriksa health endpoint"
+            curl \
+              --fail \
+              --silent \
+              --show-error \
+              http://127.0.0.1:3004/api/health
+
+            echo
+            echo "Deployment berhasil"

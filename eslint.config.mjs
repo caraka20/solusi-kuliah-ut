@@ -1,14 +1,28 @@
 import { FlatCompat } from "@eslint/eslintrc";
-import { dirname } from "path";
-import { fileURLToPath } from "url";
+import { dirname } from "node:path";
+import { fileURLToPath } from "node:url";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
-const compat = new FlatCompat({ baseDirectory: __dirname });
 
-export default [
-  ...compat.extends("next/core-web-vitals", "next/typescript"),
+const compat = new FlatCompat({
+  baseDirectory: __dirname,
+});
+
+const eslintConfig = [
   {
-    ignores: [".next/**", "node_modules/**", "public/pdf.worker.min.mjs"]
-  }
+    ignores: [
+      ".next/**",
+      "node_modules/**",
+      "next-env.d.ts",
+      "public/pdf.worker.min.mjs",
+    ],
+  },
+
+  ...compat.extends(
+    "next/core-web-vitals",
+    "next/typescript",
+  ),
 ];
+
+export default eslintConfig;
