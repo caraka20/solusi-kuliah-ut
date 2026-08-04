@@ -8,7 +8,6 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "postinstall": "node scripts/copy-pdf-worker.mjs",
     "testimonial:new": "node scripts/create-grade-program.mjs",
     "testimonial:add": "node scripts/add-grade-testimonial.mjs"
   },
