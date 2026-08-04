@@ -15,6 +15,7 @@ on:
       - "next.config.*"
       - "tsconfig.json"
       - "postcss.config.*"
+      - "eslint.config.mjs"
       - "ecosystem.config.cjs"
       - ".github/workflows/deploy.yml"
 
@@ -73,27 +74,26 @@ jobs:
           username: ${{ secrets.VPS_USERNAME }}
           port: ${{ secrets.VPS_PORT }}
           key: ${{ secrets.VPS_SSH_KEY }}
-          script_stop: true
 
           script: |
             set -Eeuo pipefail
 
             APP_DIR="/var/www/jasatugas.mhsut.com"
 
-            echo "Masuk ke folder aplikasi"
+            echo "=== Masuk ke folder aplikasi ==="
             cd "$APP_DIR"
 
-            echo "Mengambil commit terbaru"
+            echo "=== Mengambil commit terbaru ==="
             git fetch origin main
             git reset --hard origin/main
 
-            echo "Memasang dependency"
+            echo "=== Memasang dependency ==="
             npm ci --no-audit --no-fund
 
-            echo "Membangun aplikasi"
+            echo "=== Membangun aplikasi ==="
             npm run build
 
-            echo "Menyalin aset ke standalone build"
+            echo "=== Menyalin aset standalone ==="
             rm -rf .next/standalone/public
             cp -R public .next/standalone/public
 
@@ -101,14 +101,27 @@ jobs:
             rm -rf .next/standalone/.next/static
             cp -R .next/static .next/standalone/.next/static
 
-            echo "Menjalankan aplikasi melalui PM2"
-            pm2 startOrReload ecosystem.config.cjs --env production
+            echo "=== Memuat environment produksi ==="
+            if [ -f ".env.production" ]; then
+              set -a
+              source .env.production
+              set +a
+            fi
+
+            echo "=== Menjalankan aplikasi melalui PM2 ==="
+            pm2 startOrReload ecosystem.config.cjs \
+              --env production \
+              --update-env
+
             pm2 save
 
-            echo "Menunggu aplikasi siap"
+            echo "=== Menunggu aplikasi siap ==="
             sleep 5
 
-            echo "Memeriksa health endpoint"
+            echo "=== Memeriksa status PM2 ==="
+            pm2 describe jasatugas
+
+            echo "=== Memeriksa health endpoint ==="
             curl \
               --fail \
               --silent \
@@ -116,4 +129,4 @@ jobs:
               http://127.0.0.1:3004/api/health
 
             echo
-            echo "Deployment berhasil"
+            echo "=== Deployment berhasil ==="
