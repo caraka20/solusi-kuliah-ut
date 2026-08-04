@@ -32,6 +32,7 @@ export type ArticleMeta = {
 export type ArticleSource = {
   meta: ArticleMeta;
   content: string;
+  filePath: string;
 };
 
 const articleDir = path.join(
@@ -44,18 +45,32 @@ function normalizeString(
   value: unknown,
   fallback = "",
 ): string {
-  return typeof value === "string"
-    ? value.trim()
-    : fallback;
+  if (value instanceof Date) {
+    return value
+      .toISOString()
+      .slice(0, 10);
+  }
+
+  if (
+    typeof value === "string" ||
+    typeof value === "number"
+  ) {
+    return String(value).trim();
+  }
+
+  return fallback;
 }
 
 function normalizeNumber(
   value: unknown,
   fallback = 0,
 ): number {
-  const numberValue = Number(value);
+  const numberValue =
+    Number(value);
 
-  return Number.isFinite(numberValue)
+  return Number.isFinite(
+    numberValue,
+  )
     ? numberValue
     : fallback;
 }
@@ -64,25 +79,39 @@ function normalizeBoolean(
   value: unknown,
   fallback = false,
 ): boolean {
-  return typeof value === "boolean"
+  return typeof value ===
+    "boolean"
     ? value
     : fallback;
 }
 
 function normalizeArticleMeta(
-  data: Record<string, unknown>,
+  data: Record<
+    string,
+    unknown
+  >,
   fallbackSlug: string,
 ): ArticleMeta {
-  const activityType =
-    data.activityType === "tugas"
+  const activityType:
+    ArticleActivityType =
+    data.activityType ===
+    "tugas"
       ? "tugas"
       : "diskusi";
 
   const rawTaskNumber =
     data.taskNumber === null ||
-    data.taskNumber === undefined
+    data.taskNumber ===
+      undefined
       ? null
-      : normalizeNumber(data.taskNumber);
+      : normalizeNumber(
+          data.taskNumber,
+        );
+
+  const updatedAt =
+    normalizeString(
+      data.updatedAt,
+    );
 
   return {
     title: normalizeString(
@@ -96,73 +125,223 @@ function normalizeArticleMeta(
     ),
 
     summary: normalizeString(
-      data.summary ?? data.excerpt,
+      data.summary ??
+        data.excerpt,
     ),
 
-    courseName: normalizeString(
-      data.courseName ?? data.course,
-    ),
+    courseName:
+      normalizeString(
+        data.courseName ??
+          data.course,
+      ),
 
-    courseCode: normalizeString(
-      data.courseCode,
-    ),
+    courseCode:
+      normalizeString(
+        data.courseCode,
+      ),
 
-    program: normalizeString(
-      data.program,
-    ),
+    program:
+      normalizeString(
+        data.program,
+      ),
 
     activityType,
 
-    session: normalizeNumber(
-      data.session,
-    ),
+    session:
+      normalizeNumber(
+        data.session,
+      ),
 
     taskNumber:
-      activityType === "tugas"
+      activityType ===
+      "tugas"
         ? rawTaskNumber
         : null,
 
-    period: normalizeString(
-      data.period,
-    ),
+    period:
+      normalizeString(
+        data.period,
+      ),
 
-    publishedAt: normalizeString(
-      data.publishedAt,
-    ),
+    publishedAt:
+      normalizeString(
+        data.publishedAt,
+      ),
 
-    updatedAt: normalizeString(
-      data.updatedAt,
-    ),
+    updatedAt:
+      updatedAt ||
+      undefined,
 
-    active: normalizeBoolean(
-      data.active ?? data.published,
-      false,
-    ),
+    active:
+      normalizeBoolean(
+        data.active ??
+          data.published,
+        false,
+      ),
 
-    featured: normalizeBoolean(
-      data.featured,
-      false,
-    ),
+    featured:
+      normalizeBoolean(
+        data.featured,
+        false,
+      ),
 
-    keywords: Array.isArray(data.keywords)
-      ? data.keywords
-          .filter(
-            (item): item is string =>
-              typeof item === "string",
-          )
-          .map((item) => item.trim())
-          .filter(Boolean)
-      : [],
+    keywords:
+      Array.isArray(
+        data.keywords,
+      )
+        ? data.keywords
+            .filter(
+              (
+                item,
+              ): item is string =>
+                typeof item ===
+                "string",
+            )
+            .map((item) =>
+              item.trim(),
+            )
+            .filter(Boolean)
+        : [],
   };
+}
+
+function getArticleFilePaths(
+  directory: string,
+): string[] {
+  if (
+    !fs.existsSync(directory)
+  ) {
+    return [];
+  }
+
+  return fs
+    .readdirSync(directory, {
+      withFileTypes: true,
+    })
+    .flatMap((entry) => {
+      const fullPath =
+        path.join(
+          directory,
+          entry.name,
+        );
+
+      if (
+        entry.isDirectory()
+      ) {
+        return getArticleFilePaths(
+          fullPath,
+        );
+      }
+
+      if (
+        entry.isFile() &&
+        entry.name.endsWith(
+          ".mdx",
+        )
+      ) {
+        return [fullPath];
+      }
+
+      return [];
+    })
+    .sort(
+      (
+        firstPath,
+        secondPath,
+      ) =>
+        firstPath.localeCompare(
+          secondPath,
+        ),
+    );
+}
+
+function readArticleFile(
+  filePath: string,
+): ArticleSource {
+  const raw =
+    fs.readFileSync(
+      filePath,
+      "utf8",
+    );
+
+  const parsed =
+    matter(raw);
+
+  const fallbackSlug =
+    path.basename(
+      filePath,
+      ".mdx",
+    );
+
+  return {
+    meta:
+      normalizeArticleMeta(
+        parsed.data,
+        fallbackSlug,
+      ),
+
+    content:
+      parsed.content,
+
+    filePath,
+  };
+}
+
+function getArticleSources():
+  ArticleSource[] {
+  const articles =
+    getArticleFilePaths(
+      articleDir,
+    ).map(
+      readArticleFile,
+    );
+
+  const slugPaths =
+    new Map<
+      string,
+      string
+    >();
+
+  for (
+    const article of
+    articles
+  ) {
+    const existingPath =
+      slugPaths.get(
+        article.meta.slug,
+      );
+
+    if (existingPath) {
+      throw new Error(
+        [
+          "Slug artikel duplikat:",
+          article.meta.slug,
+          `File pertama: ${existingPath}`,
+          `File kedua: ${article.filePath}`,
+        ].join("\n"),
+      );
+    }
+
+    slugPaths.set(
+      article.meta.slug,
+      article.filePath,
+    );
+  }
+
+  return articles;
 }
 
 export function getArticleActivityLabel(
   meta: ArticleMeta,
 ): string {
-  if (meta.activityType === "tugas") {
-    const taskLabel = meta.taskNumber
-      ? `Tugas ${meta.taskNumber}`
-      : "Tugas";
+  if (
+    meta.activityType ===
+    "tugas"
+  ) {
+    const taskLabel =
+      meta.taskNumber
+        ? `Tugas ${meta.taskNumber}`
+        : "Tugas";
 
     return `${taskLabel} · Sesi ${meta.session}`;
   }
@@ -170,45 +349,26 @@ export function getArticleActivityLabel(
   return `Diskusi ${meta.session}`;
 }
 
-export function getArticleSlugs(): string[] {
-  if (!fs.existsSync(articleDir)) {
-    return [];
-  }
-
-  return fs
-    .readdirSync(articleDir)
-    .filter((file) => file.endsWith(".mdx"))
-    .map((file) =>
-      file.replace(/\.mdx$/, ""),
+export function getArticleSlugs():
+  string[] {
+  return getArticleSources()
+    .map(
+      (article) =>
+        article.meta.slug,
     );
 }
 
 export function getArticleSource(
   slug: string,
 ): ArticleSource | null {
-  const filePath = path.join(
-    articleDir,
-    `${slug}.mdx`,
+  return (
+    getArticleSources()
+      .find(
+        (article) =>
+          article.meta
+            .slug === slug,
+      ) ?? null
   );
-
-  if (!fs.existsSync(filePath)) {
-    return null;
-  }
-
-  const raw = fs.readFileSync(
-    filePath,
-    "utf8",
-  );
-
-  const parsed = matter(raw);
-
-  return {
-    meta: normalizeArticleMeta(
-      parsed.data,
-      slug,
-    ),
-    content: parsed.content,
-  };
 }
 
 export function getAllArticles(
@@ -216,24 +376,33 @@ export function getAllArticles(
     activeOnly?: boolean;
   } = {},
 ): ArticleSource[] {
-  return getArticleSlugs()
-    .map((slug) =>
-      getArticleSource(slug),
-    )
-    .filter(
-      (
-        article,
-      ): article is ArticleSource =>
-        article !== null,
-    )
+  return getArticleSources()
     .filter(
       (article) =>
         !options.activeOnly ||
         article.meta.active,
     )
-    .sort((first, second) =>
-      second.meta.publishedAt.localeCompare(
-        first.meta.publishedAt,
-      ),
+    .sort(
+      (
+        firstArticle,
+        secondArticle,
+      ) => {
+        const firstDate =
+          firstArticle.meta
+            .updatedAt ||
+          firstArticle.meta
+            .publishedAt;
+
+        const secondDate =
+          secondArticle.meta
+            .updatedAt ||
+          secondArticle.meta
+            .publishedAt;
+
+        return secondDate
+          .localeCompare(
+            firstDate,
+          );
+      },
     );
 }
