@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+
 import matter from "gray-matter";
 
 export type GradeSubject = {
@@ -11,49 +12,77 @@ export type GradeSubject = {
 type DraftGradeSubject = {
   name: string;
   code?: string;
-  grade: number | null;
+  grade:
+    | number
+    | null;
 };
 
 export type GradeTestimonial = {
   id: string;
+
   title: string;
+
   program: string;
+
   semester: number;
-  service: "Tuton";
-  subjects: GradeSubject[];
+
+  service:
+    "Tuton";
+
+  subjects:
+    GradeSubject[];
 };
 
 type GradeTestimonialEntry = {
-  id?: string;
-  title?: string;
+  id?:
+    string;
 
-  semester: number;
+  title?:
+    string;
 
-  /*
+  semester:
+    number;
+
+  /**
    * LEGACY SAJA.
    *
-   * File baru tidak perlu period.
-   * Field ini hanya agar data lama
-   * masih bisa dibaca saat migrasi.
+   * File baru tidak membutuhkan
+   * field period.
+   *
+   * Field ini dipertahankan agar
+   * data lama masih bisa dibaca.
    */
-  period?: string;
+  period?:
+    string;
 
-  published?: boolean;
-  subjects: DraftGradeSubject[];
+  published?:
+    boolean;
+
+  subjects:
+    DraftGradeSubject[];
 };
 
 type GradeProgramFile = {
-  id: string;
-  program: string;
+  id:
+    string;
 
-  /*
-   * demo: true tidak akan
-   * ditampilkan di production.
+  program:
+    string;
+
+  /**
+   * demo: true
+   *
+   * Tidak akan menjadi bukti
+   * nilai production.
    */
-  demo?: boolean;
+  demo?:
+    boolean;
 
-  published?: boolean;
-  entries: GradeTestimonialEntry[];
+  published?:
+    boolean;
+
+  entries:
+    GradeTestimonialEntry[];
 };
 
 const contentDirectory =
@@ -62,6 +91,12 @@ const contentDirectory =
     "content",
     "testimoni-nilai",
   );
+
+/**
+ * =====================================
+ * SUBJECT VALIDATION
+ * =====================================
+ */
 
 function isValidDraftSubject(
   value: unknown,
@@ -125,6 +160,12 @@ function isPublishedSubject(
   );
 }
 
+/**
+ * =====================================
+ * ENTRY VALIDATION
+ * =====================================
+ */
+
 function isValidEntry(
   value: unknown,
 ): value is GradeTestimonialEntry {
@@ -185,6 +226,12 @@ function isValidEntry(
   );
 }
 
+/**
+ * =====================================
+ * LEGACY PERIOD
+ * =====================================
+ */
+
 function normalizeLegacyPeriod(
   period:
     | string
@@ -203,10 +250,14 @@ function normalizeLegacyPeriod(
     );
 
   const yearValue =
-    Number(year);
+    Number(
+      year,
+    );
 
   const termValue =
-    Number(term);
+    Number(
+      term,
+    );
 
   if (
     !Number.isFinite(
@@ -226,19 +277,67 @@ function normalizeLegacyPeriod(
   );
 }
 
+/**
+ * =====================================
+ * PARSE PROGRAM FILE
+ * =====================================
+ *
+ * Digunakan untuk menghasilkan
+ * testimoni nilai yang benar-benar
+ * boleh tampil di website.
+ */
+
 function parseProgramFile(
-  filePath: string,
+  filePath:
+    string,
 ): GradeTestimonial[] {
-  const source =
-    fs.readFileSync(
-      filePath,
-      "utf8",
+  let source:
+    string;
+
+  try {
+    source =
+      fs.readFileSync(
+        filePath,
+        "utf8",
+      );
+  } catch (
+    error
+  ) {
+    console.error(
+      `[testimoni-nilai] Tidak dapat membaca ${filePath}:`,
+      error,
     );
 
-  const {
-    data,
-  } =
-    matter(source);
+    return [];
+  }
+
+  let data:
+    Record<
+      string,
+      unknown
+    >;
+
+  try {
+    const parsed =
+      matter(
+        source,
+      );
+
+    data =
+      parsed.data as Record<
+        string,
+        unknown
+      >;
+  } catch (
+    error
+  ) {
+    console.error(
+      `[testimoni-nilai] Frontmatter tidak valid ${filePath}:`,
+      error,
+    );
+
+    return [];
+  }
 
   const rawEntries:
     unknown[] =
@@ -253,13 +352,13 @@ function parseProgramFile(
     id:
       typeof data.id ===
       "string"
-        ? data.id
+        ? data.id.trim()
         : "",
 
     program:
       typeof data.program ===
       "string"
-        ? data.program
+        ? data.program.trim()
         : "",
 
     demo:
@@ -293,6 +392,9 @@ function parseProgramFile(
         ),
   };
 
+  /**
+   * File tidak lengkap.
+   */
   if (
     !programFile.id ||
     !programFile.program ||
@@ -305,29 +407,40 @@ function parseProgramFile(
     return [];
   }
 
-  /*
-   * Data simulasi jangan
-   * muncul di production.
+  /**
+   * =====================================
+   * DEMO PROTECTION
+   * =====================================
+   *
+   * Nilai simulasi tidak menjadi
+   * testimoni production.
    */
   if (
     process.env
       .NODE_ENV ===
       "production" &&
-    programFile.demo
+    programFile.demo ===
+      true
   ) {
     return [];
   }
 
-  /*
-   * Prioritas:
+  /**
+   * =====================================
+   * PRIORITAS SEMESTER
+   * =====================================
    *
-   * 1. Entri baru TANPA period.
-   * 2. Kalau semuanya data lama,
-   *    ambil period paling baru.
+   * 1. Entri baru tanpa period
+   * 2. Kalau legacy, period terbaru
    *
-   * Akhirnya hanya ada
-   * Semester 1 sampai 8.
+   * Hasil akhir maksimal:
+   *
+   * Semester 1
+   * Semester 2
+   * ...
+   * Semester 8
    */
+
   const sortedEntries =
     programFile.entries
       .map(
@@ -352,8 +465,8 @@ function parseProgramFile(
             !second.entry
               .period;
 
-          /*
-           * Data baru tanpa period
+          /**
+           * Format baru tanpa period
            * selalu diprioritaskan.
            */
           if (
@@ -365,9 +478,9 @@ function parseProgramFile(
               : 1;
           }
 
-          /*
-           * Data legacy:
-           * period terbaru dulu.
+          /**
+           * Kalau dua-duanya legacy,
+           * period paling baru dulu.
            */
           const periodCompare =
             normalizeLegacyPeriod(
@@ -386,6 +499,10 @@ function parseProgramFile(
             return periodCompare;
           }
 
+          /**
+           * Kalau sama,
+           * pertahankan urutan file.
+           */
           return (
             first.index -
             second.index
@@ -405,6 +522,9 @@ function parseProgramFile(
       entry,
     } of sortedEntries
   ) {
+    /**
+     * Entry dimatikan manual.
+     */
     if (
       entry.published ===
       false
@@ -412,9 +532,9 @@ function parseProgramFile(
       continue;
     }
 
-    /*
-     * Hanya satu data
-     * per semester.
+    /**
+     * Cuma satu kartu
+     * setiap semester.
      */
     if (
       seenSemesters.has(
@@ -429,6 +549,10 @@ function parseProgramFile(
         isPublishedSubject,
       );
 
+    /**
+     * Kalau masih ada grade null,
+     * jangan tampilkan kartu setengah jadi.
+     */
     if (
       publishedSubjects
         .length !==
@@ -471,9 +595,10 @@ function parseProgramFile(
     });
   }
 
-  /*
-   * Semester 1, 2, 3...
-   * bukan period terbaru dulu.
+  /**
+   * Semester diurutkan:
+   *
+   * 1 → 2 → 3 → ... → 8
    */
   return results.sort(
     (
@@ -485,7 +610,17 @@ function parseProgramFile(
   );
 }
 
-export function getGradeTestimonials(): GradeTestimonial[] {
+/**
+ * =====================================
+ * GET GRADE TESTIMONIALS
+ * =====================================
+ *
+ * Ini yang menghasilkan kartu
+ * bukti nilai di website.
+ */
+
+export function getGradeTestimonials():
+  GradeTestimonial[] {
   if (
     !fs.existsSync(
       contentDirectory,
@@ -494,17 +629,35 @@ export function getGradeTestimonials(): GradeTestimonial[] {
     return [];
   }
 
-  return fs
-    .readdirSync(
-      contentDirectory,
-    )
+  let fileNames:
+    string[];
+
+  try {
+    fileNames =
+      fs.readdirSync(
+        contentDirectory,
+      );
+  } catch (
+    error
+  ) {
+    console.error(
+      "[testimoni-nilai] Folder tidak dapat dibaca:",
+      error,
+    );
+
+    return [];
+  }
+
+  return fileNames
     .filter(
       (
         fileName,
       ) =>
-        fileName.endsWith(
-          ".mdx",
-        ) &&
+        fileName
+          .toLowerCase()
+          .endsWith(
+            ".mdx",
+          ) &&
         !fileName.startsWith(
           "_",
         ),
@@ -528,7 +681,7 @@ export function getGradeTestimonials(): GradeTestimonial[] {
         const programCompare =
           first.program.localeCompare(
             second.program,
-            "id",
+            "id-ID",
           );
 
         if (
@@ -544,4 +697,158 @@ export function getGradeTestimonials(): GradeTestimonial[] {
         );
       },
     );
+}
+
+/**
+ * =====================================
+ * GET PROGRAM STUDI
+ * =====================================
+ *
+ * Fungsi ini sengaja berbeda dari
+ * getGradeTestimonials().
+ *
+ * Program tetap dimasukkan ke dropdown
+ * meskipun file memakai:
+ *
+ * demo: true
+ *
+ * Jadi dropdown prodi bisa lengkap,
+ * sementara nilai simulasi tetap
+ * tidak dianggap sebagai bukti nyata.
+ */
+
+export function getGradePrograms():
+  string[] {
+  if (
+    !fs.existsSync(
+      contentDirectory,
+    )
+  ) {
+    return [];
+  }
+
+  let fileNames:
+    string[];
+
+  try {
+    fileNames =
+      fs.readdirSync(
+        contentDirectory,
+      );
+  } catch (
+    error
+  ) {
+    console.error(
+      "[testimoni-nilai] Tidak dapat membaca daftar program:",
+      error,
+    );
+
+    return [];
+  }
+
+  const programs =
+    fileNames
+      .filter(
+        (
+          fileName,
+        ) =>
+          fileName
+            .toLowerCase()
+            .endsWith(
+              ".mdx",
+            ) &&
+          !fileName.startsWith(
+            "_",
+          ),
+      )
+      .map(
+        (
+          fileName,
+        ) => {
+          const filePath =
+            path.join(
+              contentDirectory,
+              fileName,
+            );
+
+          try {
+            const source =
+              fs.readFileSync(
+                filePath,
+                "utf8",
+              );
+
+            const {
+              data,
+            } =
+              matter(
+                source,
+              );
+
+            /**
+             * Kalau seluruh file memang
+             * dimatikan, jangan masukkan
+             * ke dropdown.
+             */
+            if (
+              data.published ===
+              false
+            ) {
+              return "";
+            }
+
+            if (
+              typeof data.program !==
+              "string"
+            ) {
+              return "";
+            }
+
+            return data.program
+              .trim();
+          } catch (
+            error
+          ) {
+            console.warn(
+              `[testimoni-nilai] Gagal membaca program dari ${fileName}:`,
+              error,
+            );
+
+            return "";
+          }
+        },
+      )
+      .filter(
+        (
+          program,
+        ): program is string =>
+          program.length >
+          0,
+      );
+
+  /**
+   * Hilangkan duplikat.
+   *
+   * Misalnya:
+   *
+   * ilmu hukum.mdx
+   * ilmu-hukum.mdx
+   *
+   * Kalau program keduanya sama,
+   * dropdown hanya tampil sekali.
+   */
+  return Array.from(
+    new Set(
+      programs,
+    ),
+  ).sort(
+    (
+      first,
+      second,
+    ) =>
+      first.localeCompare(
+        second,
+        "id-ID",
+      ),
+  );
 }

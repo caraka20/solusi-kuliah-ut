@@ -38,6 +38,9 @@ const MAX_FILES =
 const MAX_TOTAL_SIZE =
   100 * 1024 * 1024;
 
+/**
+ * Ambil session admin dari cookie.
+ */
 async function getAdminSession() {
   const cookieStore =
     await cookies();
@@ -49,6 +52,22 @@ async function getAdminSession() {
   );
 }
 
+/**
+ * Proteksi request admin.
+ *
+ * Di production aplikasi berada
+ * di belakang Nginx, sehingga
+ * request.url bisa mengarah ke
+ * 127.0.0.1:3004.
+ *
+ * Karena itu Origin browser
+ * dibandingkan dengan:
+ *
+ * - x-forwarded-host
+ * - host
+ * - NEXT_PUBLIC_SITE_URL
+ * - domain production utama
+ */
 function sameOrigin(
   request: Request,
 ) {
@@ -57,24 +76,93 @@ function sameOrigin(
       "origin",
     );
 
+  /**
+   * Beberapa request server/browser
+   * bisa tidak mengirim Origin.
+   */
   if (!origin) {
     return true;
   }
 
   try {
-    return (
+    const originHost =
       new URL(
         origin,
-      ).host ===
-      new URL(
-        request.url,
-      ).host
+      ).host;
+
+    const forwardedHost =
+      request.headers
+        .get(
+          "x-forwarded-host",
+        )
+        ?.split(",")[0]
+        ?.trim();
+
+    const host =
+      request.headers
+        .get(
+          "host",
+        )
+        ?.trim();
+
+    const allowedHosts =
+      new Set<string>();
+
+    if (forwardedHost) {
+      allowedHosts.add(
+        forwardedHost,
+      );
+    }
+
+    if (host) {
+      allowedHosts.add(
+        host,
+      );
+    }
+
+    const siteUrl =
+      process.env
+        .NEXT_PUBLIC_SITE_URL
+        ?.trim();
+
+    if (siteUrl) {
+      try {
+        allowedHosts.add(
+          new URL(
+            siteUrl,
+          ).host,
+        );
+      } catch {
+        /**
+         * Kalau env URL salah,
+         * jangan membuat route crash.
+         */
+      }
+    }
+
+    /**
+     * Domain production utama.
+     */
+    allowedHosts.add(
+      "jasatugas.mhsut.com",
+    );
+
+    return allowedHosts.has(
+      originHost,
     );
   } catch {
     return false;
   }
 }
 
+/**
+ * =====================================
+ * GET
+ * =====================================
+ *
+ * Mengambil seluruh screenshot
+ * testimoni untuk dashboard admin.
+ */
 export async function GET() {
   const session =
     await getAdminSession();
@@ -92,31 +180,69 @@ export async function GET() {
     );
   }
 
-  const items =
-    listAdminChatTestimonials().map(
-      (
-        item,
-      ) => ({
-        ...item,
+  try {
+    const items =
+      listAdminChatTestimonials().map(
+        (
+          item,
+        ) => ({
+          ...item,
 
-        image:
-          `/api/testimonials/chat/${item.id}/image`,
-      }),
+          image:
+            `/api/testimonials/chat/${item.id}/image`,
+        }),
+      );
+
+    return NextResponse.json(
+      {
+        ok:
+          true,
+
+        items,
+      },
+      {
+        headers: {
+          "Cache-Control":
+            "no-store",
+        },
+      },
+    );
+  } catch (
+    error
+  ) {
+    console.error(
+      "[admin-testimonials] Gagal mengambil testimoni:",
+      error,
     );
 
-  return NextResponse.json(
-    {
-      items,
-    },
-    {
-      headers: {
-        "Cache-Control":
-          "no-store",
+    return NextResponse.json(
+      {
+        error:
+          "Gagal mengambil daftar testimoni.",
       },
-    },
-  );
+      {
+        status:
+          500,
+      },
+    );
+  }
 }
 
+/**
+ * =====================================
+ * POST
+ * =====================================
+ *
+ * Bulk upload screenshot.
+ *
+ * Maksimal:
+ * - 20 file
+ * - 10 MB per file
+ * - 100 MB total request
+ *
+ * Semua gambar dioptimalkan
+ * menjadi WebP sebelum masuk SQLite.
+ */
 export async function POST(
   request: Request,
 ) {
@@ -141,6 +267,26 @@ export async function POST(
       request,
     )
   ) {
+    console.warn(
+      "[admin-testimonials] Origin ditolak:",
+      {
+        origin:
+          request.headers.get(
+            "origin",
+          ),
+
+        host:
+          request.headers.get(
+            "host",
+          ),
+
+        forwardedHost:
+          request.headers.get(
+            "x-forwarded-host",
+          ),
+      },
+    );
+
     return NextResponse.json(
       {
         error:
@@ -153,8 +299,24 @@ export async function POST(
     );
   }
 
-  const formData =
-    await request.formData();
+  let formData:
+    FormData;
+
+  try {
+    formData =
+      await request.formData();
+  } catch {
+    return NextResponse.json(
+      {
+        error:
+          "Data upload tidak valid.",
+      },
+      {
+        status:
+          400,
+      },
+    );
+  }
 
   const files =
     formData
@@ -187,6 +349,9 @@ export async function POST(
           )
       : "";
 
+  /**
+   * Tidak ada file.
+   */
   if (
     files.length ===
     0
@@ -203,6 +368,9 @@ export async function POST(
     );
   }
 
+  /**
+   * Batas jumlah bulk upload.
+   */
   if (
     files.length >
     MAX_FILES
@@ -219,6 +387,9 @@ export async function POST(
     );
   }
 
+  /**
+   * Batas total ukuran request.
+   */
   const totalSize =
     files.reduce(
       (
@@ -253,6 +424,7 @@ export async function POST(
     width: number;
     height: number;
     sizeBytes: number;
+    originalSizeBytes: number;
   }[] = [];
 
   const failed: {
@@ -260,6 +432,13 @@ export async function POST(
     error: string;
   }[] = [];
 
+  /**
+   * Proses satu per satu.
+   *
+   * Sengaja tidak Promise.all besar
+   * supaya penggunaan RAM tetap aman
+   * ketika upload banyak screenshot.
+   */
   for (
     const [
       index,
@@ -284,6 +463,17 @@ export async function POST(
       const id =
         randomUUID();
 
+      /**
+       * Kalau admin memberi label:
+       *
+       * Customer Manajemen
+       *
+       * bulk 3 file menjadi:
+       *
+       * Customer Manajemen 1
+       * Customer Manajemen 2
+       * Customer Manajemen 3
+       */
       const label =
         baseLabel
           ? files.length >
@@ -332,10 +522,18 @@ export async function POST(
 
         sizeBytes:
           optimized.sizeBytes,
+
+        originalSizeBytes:
+          file.size,
       });
     } catch (
       error
     ) {
+      console.error(
+        `[admin-testimonials] Gagal memproses ${file.name}:`,
+        error,
+      );
+
       failed.push({
         name:
           file.name,
@@ -349,12 +547,18 @@ export async function POST(
     }
   }
 
+  /**
+   * Semua file gagal.
+   */
   if (
     uploaded.length ===
     0
   ) {
     return NextResponse.json(
       {
+        ok:
+          false,
+
         error:
           "Semua gambar gagal diupload.",
 
@@ -367,12 +571,19 @@ export async function POST(
     );
   }
 
+  /**
+   * Sebagian / semua berhasil.
+   */
   return NextResponse.json(
     {
-      ok: true,
+      ok:
+        true,
 
       message:
-        `${uploaded.length} gambar berhasil diupload.`,
+        failed.length >
+        0
+          ? `${uploaded.length} gambar berhasil diupload, ${failed.length} gambar gagal.`
+          : `${uploaded.length} gambar berhasil diupload.`,
 
       uploaded,
 
@@ -381,10 +592,28 @@ export async function POST(
     {
       status:
         201,
+
+      headers: {
+        "Cache-Control":
+          "no-store",
+      },
     },
   );
 }
 
+/**
+ * =====================================
+ * DELETE
+ * =====================================
+ *
+ * Hapus satu atau banyak testimoni.
+ *
+ * Body:
+ *
+ * {
+ *   "ids": ["uuid-1", "uuid-2"]
+ * }
+ */
 export async function DELETE(
   request: Request,
 ) {
@@ -421,10 +650,27 @@ export async function DELETE(
     );
   }
 
-  const body =
-    (await request.json()) as {
-      ids?: unknown;
-    };
+  let body: {
+    ids?: unknown;
+  };
+
+  try {
+    body =
+      (await request.json()) as {
+        ids?: unknown;
+      };
+  } catch {
+    return NextResponse.json(
+      {
+        error:
+          "Request tidak valid.",
+      },
+      {
+        status:
+          400,
+      },
+    );
+  }
 
   const ids =
     Array.isArray(
@@ -436,7 +682,8 @@ export async function DELETE(
           ): id is string =>
             typeof id ===
               "string" &&
-            id.length >
+            id.trim()
+              .length >
               0,
         )
       : [];
@@ -457,18 +704,53 @@ export async function DELETE(
     );
   }
 
-  const deleted =
-    deleteChatTestimonials(
-      ids.slice(
-        0,
-        100,
-      ),
+  try {
+    /**
+     * Batas 100 ID sekali request
+     * supaya endpoint tidak disalahgunakan.
+     */
+    const deleted =
+      deleteChatTestimonials(
+        ids.slice(
+          0,
+          100,
+        ),
+      );
+
+    return NextResponse.json(
+      {
+        ok:
+          true,
+
+        deleted,
+
+        message:
+          `${deleted} testimoni berhasil dihapus.`,
+      },
+      {
+        headers: {
+          "Cache-Control":
+            "no-store",
+        },
+      },
+    );
+  } catch (
+    error
+  ) {
+    console.error(
+      "[admin-testimonials] Gagal menghapus testimoni:",
+      error,
     );
 
-  return NextResponse.json({
-    ok:
-      true,
-
-    deleted,
-  });
+    return NextResponse.json(
+      {
+        error:
+          "Gagal menghapus testimoni.",
+      },
+      {
+        status:
+          500,
+      },
+    );
+  }
 }
