@@ -4,6 +4,7 @@ import {
   type FormEvent,
   useState,
 } from "react";
+
 import {
   Eye,
   EyeOff,
@@ -12,64 +13,100 @@ import {
   LogIn,
   UserRound,
 } from "lucide-react";
-import { useRouter } from "next/navigation";
+
+import {
+  useRouter,
+} from "next/navigation";
+
+import {
+  showAdminError,
+  showAdminSuccess,
+} from "@/lib/admin-alert";
 
 type LoginResponse = {
-  ok?: boolean;
-  message?: string;
+  ok?:
+    boolean;
+
+  message?:
+    string;
 };
 
 export function AdminLoginForm() {
-  const router = useRouter();
+  const router =
+    useRouter();
 
   const [
     username,
     setUsername,
-  ] = useState("");
+  ] =
+    useState("");
 
   const [
     password,
     setPassword,
-  ] = useState("");
+  ] =
+    useState("");
 
   const [
     showPassword,
     setShowPassword,
-  ] = useState(false);
+  ] =
+    useState(
+      false,
+    );
 
   const [
     submitting,
     setSubmitting,
-  ] = useState(false);
-
-  const [
-    errorMessage,
-    setErrorMessage,
-  ] = useState("");
+  ] =
+    useState(
+      false,
+    );
 
   async function handleSubmit(
-    event: FormEvent<HTMLFormElement>,
+    event:
+      FormEvent<HTMLFormElement>,
   ) {
     event.preventDefault();
 
-    setErrorMessage("");
-    setSubmitting(true);
+    if (
+      !username.trim() ||
+      !password
+    ) {
+      await showAdminError(
+        "Data belum lengkap",
+        "Username dan password wajib diisi.",
+      );
+
+      return;
+    }
+
+    setSubmitting(
+      true,
+    );
 
     try {
-      const response = await fetch(
-        "/api/admin/login",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type":
-              "application/json",
+      const response =
+        await fetch(
+          "/api/admin/login",
+          {
+            method:
+              "POST",
+
+            headers: {
+              "Content-Type":
+                "application/json",
+            },
+
+            body:
+              JSON.stringify({
+                username:
+                  username.trim(),
+
+                password,
+              }),
           },
-          body: JSON.stringify({
-            username,
-            password,
-          }),
-        },
-      );
+        );
 
       const result =
         (await response.json()) as
@@ -79,28 +116,42 @@ export function AdminLoginForm() {
         !response.ok ||
         !result.ok
       ) {
-        setErrorMessage(
+        await showAdminError(
+          "Login gagal",
           result.message ??
-            "Login gagal.",
+            "Username atau password tidak benar.",
         );
 
         return;
       }
 
-      router.replace("/admin");
+      await showAdminSuccess(
+        "Login berhasil",
+        "Selamat datang kembali.",
+      );
+
+      router.replace(
+        "/admin",
+      );
+
       router.refresh();
     } catch {
-      setErrorMessage(
-        "Tidak dapat menghubungi server admin.",
+      await showAdminError(
+        "Server tidak dapat dihubungi",
+        "Periksa koneksi atau coba beberapa saat lagi.",
       );
     } finally {
-      setSubmitting(false);
+      setSubmitting(
+        false,
+      );
     }
   }
 
   return (
     <form
-      onSubmit={handleSubmit}
+      onSubmit={
+        handleSubmit
+      }
       className="mt-8 space-y-5"
     >
       <div>
@@ -119,8 +170,12 @@ export function AdminLoginForm() {
             name="username"
             type="text"
             autoComplete="username"
-            value={username}
-            onChange={(event) =>
+            value={
+              username
+            }
+            onChange={(
+              event,
+            ) =>
               setUsername(
                 event.target.value,
               )
@@ -152,8 +207,12 @@ export function AdminLoginForm() {
                 : "password"
             }
             autoComplete="current-password"
-            value={password}
-            onChange={(event) =>
+            value={
+              password
+            }
+            onChange={(
+              event,
+            ) =>
               setPassword(
                 event.target.value,
               )
@@ -167,7 +226,9 @@ export function AdminLoginForm() {
             type="button"
             onClick={() =>
               setShowPassword(
-                (currentValue) =>
+                (
+                  currentValue,
+                ) =>
                   !currentValue,
               )
             }
@@ -187,18 +248,11 @@ export function AdminLoginForm() {
         </div>
       </div>
 
-      {errorMessage && (
-        <div
-          role="alert"
-          className="rounded-2xl border border-red-200 bg-red-50 p-4 text-sm font-semibold leading-6 text-red-700"
-        >
-          {errorMessage}
-        </div>
-      )}
-
       <button
         type="submit"
-        disabled={submitting}
+        disabled={
+          submitting
+        }
         className="inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl bg-teal-700 px-5 py-3 font-black text-white transition hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-60"
       >
         {submitting ? (

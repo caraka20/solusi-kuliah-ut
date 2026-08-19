@@ -15,7 +15,7 @@ export function StickyWhatsApp() {
         "LANDING-STICKY-MOBILE",
 
       intro:
-        "Halo Admin Solusi Kuliah UT, saya melihat landing page dan ingin konsultasi layanan.",
+        "Halo Admin Solusi Kuliah UT. Saya ingin berkonsultasi mengenai layanan untuk kebutuhan kuliah di Universitas Terbuka. Mohon informasi paket yang paling sesuai dengan kebutuhan saya.",
 
       omitEmptyFields:
         true,
@@ -24,7 +24,9 @@ export function StickyWhatsApp() {
   return (
     <div className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200/80 bg-white/92 px-3 pb-[max(.75rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-14px_36px_-20px_rgba(15,23,42,.35)] backdrop-blur-xl md:hidden">
       <a
-        href={href}
+        href={
+          href
+        }
         target="_blank"
         rel="noreferrer"
         data-service="Sticky WhatsApp Mobile"

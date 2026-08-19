@@ -3,35 +3,129 @@ import path from "node:path";
 
 import matter from "gray-matter";
 
+/**
+ * =====================================
+ * SERVICE
+ * =====================================
+ *
+ * Tuton:
+ * paket lengkap satu semester.
+ *
+ * Diskusi:
+ * Sesi 1, 2, 4, 6, 8.
+ *
+ * Tugas:
+ * Sesi 3, 5, 7.
+ */
+
+export type GradeService =
+  | "Tuton"
+  | "Diskusi"
+  | "Tugas";
+
+const DISKUSI_SESSIONS =
+  new Set([
+    1,
+    2,
+    4,
+    6,
+    8,
+  ]);
+
+const TUGAS_SESSIONS =
+  new Set([
+    3,
+    5,
+    7,
+  ]);
+
+const serviceOrder:
+  Record<
+    GradeService,
+    number
+  > = {
+  Tuton:
+    0,
+
+  Diskusi:
+    1,
+
+  Tugas:
+    2,
+};
+
+/**
+ * =====================================
+ * SUBJECT
+ * =====================================
+ */
+
 export type GradeSubject = {
   name: string;
-  code?: string;
-  grade: number;
+
+  code?:
+    string;
+
+  grade:
+    number;
 };
 
 type DraftGradeSubject = {
-  name: string;
-  code?: string;
+  name:
+    string;
+
+  code?:
+    string;
+
   grade:
     | number
     | null;
 };
 
+/**
+ * =====================================
+ * PUBLIC TESTIMONIAL
+ * =====================================
+ */
+
 export type GradeTestimonial = {
-  id: string;
+  id:
+    string;
 
-  title: string;
+  title:
+    string;
 
-  program: string;
+  program:
+    string;
 
-  semester: number;
+  semester:
+    number;
 
+  /**
+   * Paket layanan.
+   */
   service:
-    "Tuton";
+    GradeService;
+
+  /**
+   * Ada untuk layanan
+   * Diskusi / Tugas.
+   *
+   * Tidak digunakan
+   * untuk Tuton lengkap.
+   */
+  session?:
+    number;
 
   subjects:
     GradeSubject[];
 };
+
+/**
+ * =====================================
+ * INTERNAL ENTRY
+ * =====================================
+ */
 
 type GradeTestimonialEntry = {
   id?:
@@ -44,16 +138,29 @@ type GradeTestimonialEntry = {
     number;
 
   /**
-   * LEGACY SAJA.
+   * LEGACY.
    *
-   * File baru tidak membutuhkan
-   * field period.
-   *
-   * Field ini dipertahankan agar
-   * data lama masih bisa dibaca.
+   * File baru tidak perlu
+   * menggunakan period.
    */
   period?:
     string;
+
+  /**
+   * Jika tidak ditulis,
+   * otomatis Tuton.
+   */
+  service:
+    GradeService;
+
+  /**
+   * Wajib untuk:
+   *
+   * Diskusi
+   * Tugas
+   */
+  session?:
+    number;
 
   published?:
     boolean;
@@ -72,8 +179,9 @@ type GradeProgramFile = {
   /**
    * demo: true
    *
-   * Tidak akan menjadi bukti
-   * nilai production.
+   * Tidak ditampilkan
+   * sebagai bukti nyata
+   * pada production.
    */
   demo?:
     boolean;
@@ -85,6 +193,12 @@ type GradeProgramFile = {
     GradeTestimonialEntry[];
 };
 
+/**
+ * =====================================
+ * DIRECTORY
+ * =====================================
+ */
+
 const contentDirectory =
   path.join(
     process.cwd(),
@@ -94,12 +208,233 @@ const contentDirectory =
 
 /**
  * =====================================
+ * HELPERS
+ * =====================================
+ */
+
+function normalizeString(
+  value:
+    unknown,
+) {
+  return typeof value ===
+    "string"
+    ? value.trim()
+    : "";
+}
+
+/**
+ * Membuat bentuk teks
+ * untuk proses dedupe.
+ */
+function normalizeKeyText(
+  value:
+    string,
+) {
+  return value
+    .trim()
+    .toLocaleLowerCase(
+      "id-ID",
+    )
+    .replace(
+      /\s+/g,
+      " ",
+    );
+}
+
+/**
+ * =====================================
+ * SERVICE NORMALIZER
+ * =====================================
+ *
+ * Dibuat agak toleran supaya:
+ *
+ * Tuton
+ * tuton
+ *
+ * Diskusi
+ * diskusi
+ *
+ * Tugas
+ * tugas
+ *
+ * tetap diterima.
+ */
+
+function normalizeService(
+  value:
+    unknown,
+):
+  | GradeService
+  | null {
+  /**
+   * Data lama yang
+   * tidak punya service
+   * otomatis Tuton.
+   */
+  if (
+    typeof value ===
+      "undefined" ||
+    value ===
+      null ||
+    value ===
+      ""
+  ) {
+    return "Tuton";
+  }
+
+  if (
+    typeof value !==
+      "string"
+  ) {
+    return null;
+  }
+
+  const normalized =
+    value
+      .trim()
+      .toLocaleLowerCase(
+        "id-ID",
+      );
+
+  if (
+    normalized ===
+    "tuton"
+  ) {
+    return "Tuton";
+  }
+
+  if (
+    normalized ===
+    "diskusi"
+  ) {
+    return "Diskusi";
+  }
+
+  if (
+    normalized ===
+    "tugas"
+  ) {
+    return "Tugas";
+  }
+
+  return null;
+}
+
+/**
+ * =====================================
+ * SESSION NORMALIZER
+ * =====================================
+ */
+
+function normalizeSession(
+  value:
+    unknown,
+):
+  | number
+  | undefined {
+  if (
+    typeof value ===
+      "undefined" ||
+    value ===
+      null ||
+    value ===
+      ""
+  ) {
+    return undefined;
+  }
+
+  const converted =
+    typeof value ===
+      "number"
+      ? value
+      : Number(
+          value,
+        );
+
+  if (
+    !Number.isInteger(
+      converted,
+    ) ||
+    converted <
+      1 ||
+    converted >
+      8
+  ) {
+    return undefined;
+  }
+
+  return converted;
+}
+
+/**
+ * =====================================
+ * VALIDASI SESSION BERDASARKAN SERVICE
+ * =====================================
+ */
+
+function isValidServiceSession(
+  service:
+    GradeService,
+
+  session:
+    | number
+    | undefined,
+) {
+  /**
+   * Tuton lengkap tidak
+   * membutuhkan session.
+   */
+  if (
+    service ===
+    "Tuton"
+  ) {
+    return (
+      typeof session ===
+      "undefined"
+    );
+  }
+
+  /**
+   * Diskusi:
+   *
+   * 1, 2, 4, 6, 8
+   */
+  if (
+    service ===
+    "Diskusi"
+  ) {
+    return (
+      typeof session ===
+        "number" &&
+      DISKUSI_SESSIONS.has(
+        session,
+      )
+    );
+  }
+
+  /**
+   * Tugas:
+   *
+   * 3, 5, 7
+   */
+  return (
+    typeof session ===
+      "number" &&
+    TUGAS_SESSIONS.has(
+      session,
+    )
+  );
+}
+
+/**
+ * =====================================
  * SUBJECT VALIDATION
  * =====================================
  */
 
 function isValidDraftSubject(
-  value: unknown,
+  value:
+    unknown,
 ): value is DraftGradeSubject {
   if (
     !value ||
@@ -162,19 +497,22 @@ function isPublishedSubject(
 
 /**
  * =====================================
- * ENTRY VALIDATION
+ * NORMALIZE ENTRY
  * =====================================
  */
 
-function isValidEntry(
-  value: unknown,
-): value is GradeTestimonialEntry {
+function normalizeEntry(
+  value:
+    unknown,
+):
+  | GradeTestimonialEntry
+  | null {
   if (
     !value ||
     typeof value !==
       "object"
   ) {
-    return false;
+    return null;
   }
 
   const entry =
@@ -183,6 +521,62 @@ function isValidEntry(
       unknown
     >;
 
+  /**
+   * Semester
+   */
+  if (
+    typeof entry.semester !==
+      "number" ||
+    !Number.isInteger(
+      entry.semester,
+    ) ||
+    entry.semester <
+      1 ||
+    entry.semester >
+      8
+  ) {
+    return null;
+  }
+
+  /**
+   * Service
+   */
+  const service =
+    normalizeService(
+      entry.service,
+    );
+
+  if (!service) {
+    return null;
+  }
+
+  /**
+   * Session
+   */
+  const session =
+    normalizeSession(
+      entry.session,
+    );
+
+  if (
+    !isValidServiceSession(
+      service,
+      session,
+    )
+  ) {
+    console.warn(
+      `[testimoni-nilai] Kombinasi service/session tidak valid: ${service}, session ${String(
+        entry.session ??
+          "-",
+      )}`,
+    );
+
+    return null;
+  }
+
+  /**
+   * Subjects
+   */
   const subjects =
     Array.isArray(
       entry.subjects,
@@ -192,38 +586,88 @@ function isValidEntry(
         )
       : [];
 
-  const periodIsValid =
+  if (
+    subjects.length ===
+    0
+  ) {
+    return null;
+  }
+
+  /**
+   * Legacy period
+   */
+  let period:
+    | string
+    | undefined;
+
+  if (
     typeof entry.period ===
-      "undefined" ||
-    (
-      typeof entry.period ===
-        "string" &&
-      entry.period
-        .trim()
-        .length >
-        0
+      "undefined"
+  ) {
+    period =
+      undefined;
+  } else if (
+    typeof entry.period ===
+      "string" &&
+    entry.period
+      .trim()
+      .length >
+      0
+  ) {
+    period =
+      entry.period.trim();
+  } else {
+    return null;
+  }
+
+  /**
+   * Published
+   */
+  if (
+    typeof entry.published !==
+      "undefined" &&
+    typeof entry.published !==
+      "boolean"
+  ) {
+    return null;
+  }
+
+  const id =
+    normalizeString(
+      entry.id,
     );
 
-  return (
-    typeof entry.semester ===
-      "number" &&
-    Number.isInteger(
+  const title =
+    normalizeString(
+      entry.title,
+    );
+
+  return {
+    id:
+      id ||
+      undefined,
+
+    title:
+      title ||
+      undefined,
+
+    semester:
       entry.semester,
-    ) &&
-    entry.semester >=
-      1 &&
-    entry.semester <=
-      8 &&
-    periodIsValid &&
-    (
-      typeof entry.published ===
-        "undefined" ||
+
+    period,
+
+    service,
+
+    session,
+
+    published:
       typeof entry.published ===
         "boolean"
-    ) &&
-    subjects.length >
-      0
-  );
+        ? entry.published
+        : true,
+
+    subjects,
+  };
 }
 
 /**
@@ -279,12 +723,90 @@ function normalizeLegacyPeriod(
 
 /**
  * =====================================
- * PARSE PROGRAM FILE
+ * ENTRY SLOT KEY
  * =====================================
  *
- * Digunakan untuk menghasilkan
- * testimoni nilai yang benar-benar
- * boleh tampil di website.
+ * Sebelumnya hanya semester.
+ *
+ * Sekarang harus membedakan:
+ *
+ * Semester 1 + Tuton
+ * Semester 1 + Diskusi Sesi 1
+ * Semester 1 + Diskusi Sesi 2
+ * Semester 1 + Tugas Sesi 3
+ *
+ * dst.
+ */
+
+function getEntrySlotKey(
+  entry:
+    GradeTestimonialEntry,
+) {
+  return [
+    entry.semester,
+    entry.service,
+    entry.session ??
+      "semester",
+  ].join(
+    "|",
+  );
+}
+
+/**
+ * =====================================
+ * DEFAULT ID
+ * =====================================
+ */
+
+function createGeneratedId(
+  programId:
+    string,
+
+  entry:
+    GradeTestimonialEntry,
+) {
+  const service =
+    entry.service
+      .toLocaleLowerCase(
+        "id-ID",
+      );
+
+  const sessionPart =
+    typeof entry.session ===
+      "number"
+      ? `-sesi-${entry.session}`
+      : "";
+
+  return `${programId}-${service}-semester-${entry.semester}${sessionPart}`;
+}
+
+/**
+ * =====================================
+ * DEFAULT TITLE
+ * =====================================
+ */
+
+function createGeneratedTitle(
+  program:
+    string,
+
+  entry:
+    GradeTestimonialEntry,
+) {
+  if (
+    entry.service ===
+    "Tuton"
+  ) {
+    return `Nilai Tuton ${program} Semester ${entry.semester}`;
+  }
+
+  return `Nilai ${entry.service} ${program} Semester ${entry.semester} Sesi ${entry.session}`;
+}
+
+/**
+ * =====================================
+ * PARSE PROGRAM FILE
+ * =====================================
  */
 
 function parseProgramFile(
@@ -347,19 +869,30 @@ function parseProgramFile(
       ? data.entries
       : [];
 
+  const entries =
+    rawEntries
+      .map(
+        normalizeEntry,
+      )
+      .filter(
+        (
+          entry,
+        ): entry is GradeTestimonialEntry =>
+          entry !==
+          null,
+      );
+
   const programFile:
     GradeProgramFile = {
     id:
-      typeof data.id ===
-      "string"
-        ? data.id.trim()
-        : "",
+      normalizeString(
+        data.id,
+      ),
 
     program:
-      typeof data.program ===
-      "string"
-        ? data.program.trim()
-        : "",
+      normalizeString(
+        data.program,
+      ),
 
     demo:
       typeof data.demo ===
@@ -373,23 +906,7 @@ function parseProgramFile(
         ? data.published
         : true,
 
-    entries:
-      rawEntries
-        .filter(
-          isValidEntry,
-        )
-        .map(
-          (
-            entry,
-          ) => ({
-            ...entry,
-
-            subjects:
-              entry.subjects.filter(
-                isValidDraftSubject,
-              ),
-          }),
-        ),
+    entries,
   };
 
   /**
@@ -409,11 +926,12 @@ function parseProgramFile(
 
   /**
    * =====================================
-   * DEMO PROTECTION
+   * PROTEKSI DATA DEMO
    * =====================================
    *
-   * Nilai simulasi tidak menjadi
-   * testimoni production.
+   * Nilai simulasi tidak
+   * menjadi bukti pelanggan
+   * pada production.
    */
   if (
     process.env
@@ -427,18 +945,14 @@ function parseProgramFile(
 
   /**
    * =====================================
-   * PRIORITAS SEMESTER
+   * SORT DATA
    * =====================================
    *
-   * 1. Entri baru tanpa period
-   * 2. Kalau legacy, period terbaru
+   * Format baru tanpa period
+   * diprioritaskan.
    *
-   * Hasil akhir maksimal:
-   *
-   * Semester 1
-   * Semester 2
-   * ...
-   * Semester 8
+   * Kalau sama-sama legacy,
+   * period terbaru digunakan.
    */
 
   const sortedEntries =
@@ -465,10 +979,6 @@ function parseProgramFile(
             !second.entry
               .period;
 
-          /**
-           * Format baru tanpa period
-           * selalu diprioritaskan.
-           */
           if (
             firstHasNoPeriod !==
             secondHasNoPeriod
@@ -478,10 +988,6 @@ function parseProgramFile(
               : 1;
           }
 
-          /**
-           * Kalau dua-duanya legacy,
-           * period paling baru dulu.
-           */
           const periodCompare =
             normalizeLegacyPeriod(
               second.entry
@@ -499,10 +1005,6 @@ function parseProgramFile(
             return periodCompare;
           }
 
-          /**
-           * Kalau sama,
-           * pertahankan urutan file.
-           */
           return (
             first.index -
             second.index
@@ -510,8 +1012,14 @@ function parseProgramFile(
         },
       );
 
-  const seenSemesters =
-    new Set<number>();
+  /**
+   * =====================================
+   * UNIQUE SLOT
+   * =====================================
+   */
+
+  const seenSlots =
+    new Set<string>();
 
   const results:
     GradeTestimonial[] =
@@ -522,9 +1030,6 @@ function parseProgramFile(
       entry,
     } of sortedEntries
   ) {
-    /**
-     * Entry dimatikan manual.
-     */
     if (
       entry.published ===
       false
@@ -532,13 +1037,27 @@ function parseProgramFile(
       continue;
     }
 
+    const slotKey =
+      getEntrySlotKey(
+        entry,
+      );
+
     /**
-     * Cuma satu kartu
-     * setiap semester.
+     * Contoh:
+     *
+     * Tuton Semester 1
+     * hanya satu.
+     *
+     * Tapi:
+     *
+     * Diskusi Semester 1 Sesi 1
+     * Diskusi Semester 1 Sesi 2
+     *
+     * boleh sama-sama ada.
      */
     if (
-      seenSemesters.has(
-        entry.semester,
+      seenSlots.has(
+        slotKey,
       )
     ) {
       continue;
@@ -550,8 +1069,9 @@ function parseProgramFile(
       );
 
     /**
-     * Kalau masih ada grade null,
-     * jangan tampilkan kartu setengah jadi.
+     * Kalau ada nilai null,
+     * jangan tampilkan sebagai
+     * bukti lengkap.
      */
     if (
       publishedSubjects
@@ -559,27 +1079,34 @@ function parseProgramFile(
       entry.subjects.length
     ) {
       console.warn(
-        `[testimoni-nilai] Entri belum lengkap dan tidak ditampilkan: ${programFile.program}, semester ${entry.semester}`,
+        `[testimoni-nilai] Entri belum lengkap dan tidak ditampilkan: ${programFile.program}, semester ${entry.semester}, ${entry.service}${
+          entry.session
+            ? ` sesi ${entry.session}`
+            : ""
+        }`,
       );
 
       continue;
     }
 
-    seenSemesters.add(
-      entry.semester,
+    seenSlots.add(
+      slotKey,
     );
-
-    const generatedId =
-      `${programFile.id}-semester-${entry.semester}`;
 
     results.push({
       id:
         entry.id ||
-        generatedId,
+        createGeneratedId(
+          programFile.id,
+          entry,
+        ),
 
       title:
         entry.title ||
-        `Nilai Tuton ${programFile.program} Semester ${entry.semester}`,
+        createGeneratedTitle(
+          programFile.program,
+          entry,
+        ),
 
       program:
         programFile.program,
@@ -588,7 +1115,10 @@ function parseProgramFile(
         entry.semester,
 
       service:
-        "Tuton",
+        entry.service,
+
+      session:
+        entry.session,
 
       subjects:
         publishedSubjects,
@@ -596,27 +1126,70 @@ function parseProgramFile(
   }
 
   /**
-   * Semester diurutkan:
+   * =====================================
+   * SORT RESULT
+   * =====================================
    *
-   * 1 → 2 → 3 → ... → 8
+   * Semester dulu.
+   *
+   * Dalam semester:
+   *
+   * Tuton
+   * kemudian session
+   * secara berurutan.
    */
+
   return results.sort(
     (
       first,
       second,
-    ) =>
-      first.semester -
-      second.semester,
+    ) => {
+      const semesterCompare =
+        first.semester -
+        second.semester;
+
+      if (
+        semesterCompare !==
+        0
+      ) {
+        return semesterCompare;
+      }
+
+      const firstSession =
+        first.session ??
+        0;
+
+      const secondSession =
+        second.session ??
+        0;
+
+      const sessionCompare =
+        firstSession -
+        secondSession;
+
+      if (
+        sessionCompare !==
+        0
+      ) {
+        return sessionCompare;
+      }
+
+      return (
+        serviceOrder[
+          first.service
+        ] -
+        serviceOrder[
+          second.service
+        ]
+      );
+    },
   );
 }
 
 /**
  * =====================================
- * GET GRADE TESTIMONIALS
+ * GET TESTIMONIALS
  * =====================================
- *
- * Ini yang menghasilkan kartu
- * bukti nilai di website.
  */
 
 export function getGradeTestimonials():
@@ -648,55 +1221,177 @@ export function getGradeTestimonials():
     return [];
   }
 
-  return fileNames
-    .filter(
-      (
-        fileName,
-      ) =>
-        fileName
-          .toLowerCase()
-          .endsWith(
-            ".mdx",
-          ) &&
-        !fileName.startsWith(
-          "_",
-        ),
-    )
-    .flatMap(
-      (
-        fileName,
-      ) =>
-        parseProgramFile(
-          path.join(
-            contentDirectory,
-            fileName,
+  const parsed =
+    fileNames
+      .filter(
+        (
+          fileName,
+        ) =>
+          fileName
+            .toLocaleLowerCase(
+              "id-ID",
+            )
+            .endsWith(
+              ".mdx",
+            ) &&
+          !fileName.startsWith(
+            "_",
           ),
+      )
+      .flatMap(
+        (
+          fileName,
+        ) =>
+          parseProgramFile(
+            path.join(
+              contentDirectory,
+              fileName,
+            ),
+          ),
+      );
+
+  /**
+   * =====================================
+   * GLOBAL DEDUPE
+   * =====================================
+   *
+   * Melindungi dari kasus:
+   *
+   * ilmu hukum.mdx
+   * ilmu-hukum.mdx
+   *
+   * serta duplikasi file lain.
+   */
+
+  const seenIds =
+    new Set<string>();
+
+  const seenSemanticKeys =
+    new Set<string>();
+
+  const unique:
+    GradeTestimonial[] =
+    [];
+
+  for (
+    const item
+    of parsed
+  ) {
+    const semanticKey =
+      [
+        normalizeKeyText(
+          item.program,
         ),
-    )
-    .sort(
-      (
-        first,
-        second,
-      ) => {
-        const programCompare =
-          first.program.localeCompare(
-            second.program,
-            "id-ID",
-          );
 
-        if (
-          programCompare !==
-          0
-        ) {
-          return programCompare;
-        }
+        item.semester,
 
-        return (
-          first.semester -
-          second.semester
-        );
-      },
+        item.service,
+
+        item.session ??
+          "semester",
+      ].join(
+        "|",
+      );
+
+    if (
+      seenIds.has(
+        item.id,
+      )
+    ) {
+      console.warn(
+        `[testimoni-nilai] ID duplikat diabaikan: ${item.id}`,
+      );
+
+      continue;
+    }
+
+    if (
+      seenSemanticKeys.has(
+        semanticKey,
+      )
+    ) {
+      console.warn(
+        `[testimoni-nilai] Data duplikat diabaikan: ${item.program}, semester ${item.semester}, ${item.service}${
+          item.session
+            ? ` sesi ${item.session}`
+            : ""
+        }`,
+      );
+
+      continue;
+    }
+
+    seenIds.add(
+      item.id,
     );
+
+    seenSemanticKeys.add(
+      semanticKey,
+    );
+
+    unique.push(
+      item,
+    );
+  }
+
+  return unique.sort(
+    (
+      first,
+      second,
+    ) => {
+      const programCompare =
+        first.program.localeCompare(
+          second.program,
+          "id-ID",
+        );
+
+      if (
+        programCompare !==
+        0
+      ) {
+        return programCompare;
+      }
+
+      const semesterCompare =
+        first.semester -
+        second.semester;
+
+      if (
+        semesterCompare !==
+        0
+      ) {
+        return semesterCompare;
+      }
+
+      const firstSession =
+        first.session ??
+        0;
+
+      const secondSession =
+        second.session ??
+        0;
+
+      const sessionCompare =
+        firstSession -
+        secondSession;
+
+      if (
+        sessionCompare !==
+        0
+      ) {
+        return sessionCompare;
+      }
+
+      return (
+        serviceOrder[
+          first.service
+        ] -
+        serviceOrder[
+          second.service
+        ]
+      );
+    },
+  );
 }
 
 /**
@@ -704,17 +1399,13 @@ export function getGradeTestimonials():
  * GET PROGRAM STUDI
  * =====================================
  *
- * Fungsi ini sengaja berbeda dari
- * getGradeTestimonials().
+ * Semua program yang published
+ * tetap masuk dropdown,
+ * termasuk file demo.
  *
- * Program tetap dimasukkan ke dropdown
- * meskipun file memakai:
- *
- * demo: true
- *
- * Jadi dropdown prodi bisa lengkap,
- * sementara nilai simulasi tetap
- * tidak dianggap sebagai bukti nyata.
+ * Yang tidak dilakukan:
+ * menampilkan nilai demo sebagai
+ * bukti pelanggan production.
  */
 
 export function getGradePrograms():
@@ -746,101 +1437,99 @@ export function getGradePrograms():
     return [];
   }
 
-  const programs =
-    fileNames
-      .filter(
-        (
-          fileName,
-        ) =>
-          fileName
-            .toLowerCase()
-            .endsWith(
-              ".mdx",
-            ) &&
-          !fileName.startsWith(
-            "_",
-          ),
+  const uniquePrograms =
+    new Map<
+      string,
+      string
+    >();
+
+  for (
+    const fileName
+    of fileNames
+  ) {
+    if (
+      !fileName
+        .toLocaleLowerCase(
+          "id-ID",
+        )
+        .endsWith(
+          ".mdx",
+        ) ||
+      fileName.startsWith(
+        "_",
       )
-      .map(
-        (
-          fileName,
-        ) => {
-          const filePath =
-            path.join(
-              contentDirectory,
-              fileName,
-            );
+    ) {
+      continue;
+    }
 
-          try {
-            const source =
-              fs.readFileSync(
-                filePath,
-                "utf8",
-              );
-
-            const {
-              data,
-            } =
-              matter(
-                source,
-              );
-
-            /**
-             * Kalau seluruh file memang
-             * dimatikan, jangan masukkan
-             * ke dropdown.
-             */
-            if (
-              data.published ===
-              false
-            ) {
-              return "";
-            }
-
-            if (
-              typeof data.program !==
-              "string"
-            ) {
-              return "";
-            }
-
-            return data.program
-              .trim();
-          } catch (
-            error
-          ) {
-            console.warn(
-              `[testimoni-nilai] Gagal membaca program dari ${fileName}:`,
-              error,
-            );
-
-            return "";
-          }
-        },
-      )
-      .filter(
-        (
-          program,
-        ): program is string =>
-          program.length >
-          0,
+    const filePath =
+      path.join(
+        contentDirectory,
+        fileName,
       );
 
-  /**
-   * Hilangkan duplikat.
-   *
-   * Misalnya:
-   *
-   * ilmu hukum.mdx
-   * ilmu-hukum.mdx
-   *
-   * Kalau program keduanya sama,
-   * dropdown hanya tampil sekali.
-   */
+    try {
+      const source =
+        fs.readFileSync(
+          filePath,
+          "utf8",
+        );
+
+      const {
+        data,
+      } =
+        matter(
+          source,
+        );
+
+      if (
+        data.published ===
+        false
+      ) {
+        continue;
+      }
+
+      if (
+        typeof data.program !==
+        "string"
+      ) {
+        continue;
+      }
+
+      const program =
+        data.program.trim();
+
+      if (!program) {
+        continue;
+      }
+
+      const key =
+        normalizeKeyText(
+          program,
+        );
+
+      if (
+        !uniquePrograms.has(
+          key,
+        )
+      ) {
+        uniquePrograms.set(
+          key,
+          program,
+        );
+      }
+    } catch (
+      error
+    ) {
+      console.warn(
+        `[testimoni-nilai] Gagal membaca program dari ${fileName}:`,
+        error,
+      );
+    }
+  }
+
   return Array.from(
-    new Set(
-      programs,
-    ),
+    uniquePrograms.values(),
   ).sort(
     (
       first,
@@ -851,4 +1540,23 @@ export function getGradePrograms():
         "id-ID",
       ),
   );
+}
+
+/**
+ * =====================================
+ * GET SERVICES
+ * =====================================
+ *
+ * Bisa dipakai kalau nanti
+ * ingin membuat filter layanan
+ * pada UI.
+ */
+
+export function getGradeServices():
+  GradeService[] {
+  return [
+    "Tuton",
+    "Diskusi",
+    "Tugas",
+  ];
 }

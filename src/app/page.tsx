@@ -56,15 +56,24 @@ import {
   getMetopenResults,
 } from "@/lib/metopen-results";
 
+export const dynamic =
+  "force-dynamic";
+
 type MainServiceId =
   Extract<
     ServiceId,
-    "tuton" | "karil" | "metopen"
+    | "tuton"
+    | "diskusi"
+    | "tugas"
+    | "karil"
+    | "metopen"
   >;
 
 const mainServiceIds:
   readonly MainServiceId[] = [
     "tuton",
+    "diskusi",
+    "tugas",
     "karil",
     "metopen",
   ];
@@ -76,6 +85,12 @@ const serviceIcons:
   > = {
     tuton:
       GraduationCap,
+
+    diskusi:
+      MessageCircle,
+
+    tugas:
+      FileCheck2,
 
     karil:
       FileText,
@@ -94,10 +109,20 @@ const serviceAccent:
   > = {
     tuton: {
       label:
-        "Paling Banyak Dipilih",
+        "Paket 1 Semester",
 
       popular:
         true,
+    },
+
+    diskusi: {
+      label:
+        "Satu Sesi Diskusi",
+    },
+
+    tugas: {
+      label:
+        "Satu Sesi Tugas",
     },
 
     karil: {
@@ -120,7 +145,7 @@ const advantages = [
       "Fokus Mahasiswa UT",
 
     description:
-      "Layanan disesuaikan dengan pola mata kuliah, Tuton, KARIL, dan Metode Penelitian Universitas Terbuka.",
+      "Layanan disesuaikan dengan pola mata kuliah, Tuton, Diskusi dan Tugas per sesi, KARIL, serta Metode Penelitian Universitas Terbuka.",
   },
 
   {
@@ -231,7 +256,31 @@ const faqs = [
       "Layanan apa saja yang tersedia?",
 
     answer:
-      "Layanan utama meliputi Tuton satu semester, KARIL, dan Metode Penelitian. Paket satu sesi Diskusi dan satu sesi Tugas juga tersedia sesuai kebutuhan.",
+      "Layanan tersedia untuk Tuton lengkap satu semester, Paket 1 Sesi Diskusi, Paket 1 Sesi Tugas, KARIL, dan Metode Penelitian.",
+  },
+
+  {
+    question:
+      "Apa perbedaan Tuton lengkap dengan paket per sesi?",
+
+    answer:
+      "Tuton lengkap mencakup kebutuhan Diskusi dan Tugas selama satu semester sesuai cakupan layanan. Paket per sesi digunakan apabila customer hanya membutuhkan bantuan pada satu sesi Diskusi atau satu sesi Tugas tertentu.",
+  },
+
+  {
+    question:
+      "Sesi berapa saja yang termasuk Paket Diskusi?",
+
+    answer:
+      "Paket Diskusi digunakan untuk satu sesi Diskusi, yaitu Sesi 1, 2, 4, 6, atau 8, dengan cakupan mata kuliah customer hingga maksimal 24 SKS.",
+  },
+
+  {
+    question:
+      "Sesi berapa saja yang termasuk Paket Tugas?",
+
+    answer:
+      "Paket Tugas digunakan untuk satu sesi Tugas, yaitu Tugas 1 pada Sesi 3, Tugas 2 pada Sesi 5, atau Tugas 3 pada Sesi 7, dengan cakupan hingga maksimal 24 SKS.",
   },
 
   {
@@ -247,7 +296,7 @@ const faqs = [
       "Apa saja yang termasuk paket Tuton?",
 
     answer:
-      "Cakupan paket mengikuti data layanan Tuton yang berlaku, termasuk kebutuhan Diskusi dan Tugas sesuai sesi hingga batas SKS yang tercantum pada paket.",
+      "Paket Tuton mencakup kebutuhan Diskusi dan Tugas sesuai sesi selama satu semester, konsultasi materi, pengingat aktivitas, dan revisi sesuai cakupan paket hingga maksimal 24 SKS.",
   },
 
   {
@@ -374,7 +423,7 @@ export default async function HomePage() {
 
   const whatsappHref =
     createWhatsAppHref(
-      "Halo Admin Solusi Kuliah UT, saya melihat landing page dan ingin konsultasi mengenai layanan Tuton, KARIL, atau Metode Penelitian.",
+      "Halo Admin Solusi Kuliah UT, saya melihat landing page dan ingin konsultasi mengenai Tuton lengkap, Paket Diskusi, Paket Tugas, KARIL, atau Metode Penelitian.",
     );
 
   return (
@@ -394,8 +443,6 @@ export default async function HomePage() {
         <div className="pointer-events-none absolute -right-40 bottom-0 h-96 w-96 rounded-full bg-cyan-400/5 blur-[110px]" />
 
         <div className="relative mx-auto grid min-h-[calc(100svh-72px)] max-w-7xl gap-10 px-4 py-12 sm:px-6 sm:py-16 lg:grid-cols-[1.08fr_.92fr] lg:items-center lg:px-8 lg:py-20">
-          {/* HERO COPY */}
-
           <Reveal direction="right">
             <div>
               <div className="inline-flex items-center gap-2 rounded-full border border-teal-400/20 bg-teal-400/10 px-3.5 py-2 text-xs font-black uppercase tracking-[0.12em] text-teal-300">
@@ -420,8 +467,9 @@ export default async function HomePage() {
                 kebutuhan{" "}
 
                 <strong className="font-black text-white">
-                  Tuton, KARIL, dan Metode
-                  Penelitian
+                  Tuton lengkap, Diskusi
+                  & Tugas per sesi, KARIL,
+                  dan Metode Penelitian
                 </strong>
 
                 , dengan detail paket,
@@ -429,8 +477,6 @@ export default async function HomePage() {
                 bukti hasil yang bisa
                 dilihat langsung.
               </p>
-
-              {/* CTA */}
 
               <div className="mt-7 flex flex-col gap-3 sm:flex-row">
                 <a
@@ -455,8 +501,6 @@ export default async function HomePage() {
                   <ArrowDown className="h-4 w-4 transition-transform duration-300 group-hover:translate-y-1" />
                 </a>
               </div>
-
-              {/* TRUST */}
 
               <div className="mt-7 flex flex-wrap gap-x-5 gap-y-3 text-sm font-bold text-slate-300">
                 <span className="inline-flex items-center gap-2">
@@ -490,8 +534,6 @@ export default async function HomePage() {
             </div>
           </Reveal>
 
-          {/* HERO PROMO */}
-
           <Reveal
             direction="left"
             delay={120}
@@ -522,12 +564,10 @@ export default async function HomePage() {
                   </h2>
 
                   <p className="mt-2 text-sm leading-6 text-slate-500">
-                    Harga promo langsung
-                    terlihat dan setiap
-                    layanan dapat
-                    dikonsultasikan
-                    sebelum mengambil
-                    paket.
+                    Bisa memilih paket
+                    lengkap satu semester
+                    atau paket satu sesi
+                    sesuai kebutuhan.
                   </p>
 
                   <div className="mt-5 space-y-3">
@@ -686,15 +726,15 @@ export default async function HomePage() {
               </h2>
 
               <p className="mx-auto mt-4 max-w-2xl leading-7 text-slate-600">
-                Harga dan cakupan
-                layanan mengambil
-                data langsung dari
-                katalog utama.
+                Pilih paket satu semester
+                atau layanan per sesi
+                sesuai kebutuhan dan
+                deadline.
               </p>
             </div>
           </Reveal>
 
-          <div className="mt-10 grid gap-5 lg:grid-cols-3">
+          <div className="mt-10 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
             {mainServices.map(
               (
                 {
@@ -784,8 +824,6 @@ export default async function HomePage() {
                           }
                         </p>
 
-                        {/* PRICE */}
-
                         <div className="mt-5 rounded-2xl bg-slate-50 p-4">
                           <p className="text-xs font-bold text-slate-400 line-through">
                             {formatPrice(
@@ -809,8 +847,6 @@ export default async function HomePage() {
                             </p>
                           )}
                         </div>
-
-                        {/* FEATURES */}
 
                         <div className="mt-5 space-y-2.5">
                           {service.homeHighlights.map(
@@ -869,8 +905,6 @@ export default async function HomePage() {
             )}
           </div>
 
-          {/* CONSULT HELP */}
-
           <Reveal delay={220}>
             <div className="mx-auto mt-8 max-w-2xl rounded-2xl border border-teal-100 bg-teal-50 p-5 text-center">
               <p className="font-black text-slate-950">
@@ -880,8 +914,9 @@ export default async function HomePage() {
               <p className="mt-2 text-sm leading-6 text-slate-600">
                 Kirim kebutuhanmu terlebih
                 dahulu. Admin akan membantu
-                mengecek layanan yang paling
-                sesuai.
+                mengecek apakah lebih cocok
+                paket satu semester atau
+                layanan per sesi.
               </p>
 
               <a
@@ -902,7 +937,7 @@ export default async function HomePage() {
       </section>
 
       {/* ================================================= */}
-      {/* PROOF / TESTIMONIAL */}
+      {/* PROOF */}
       {/* ================================================= */}
 
       <section
@@ -936,8 +971,6 @@ export default async function HomePage() {
             </div>
           </Reveal>
 
-          {/* PROOF GALLERY */}
-
           <Reveal
             delay={120}
             className="mt-10"
@@ -958,12 +991,8 @@ export default async function HomePage() {
             </div>
           </Reveal>
 
-          {/* PROOF COUNTS */}
-
           <Reveal delay={180}>
             <div className="mt-8 grid gap-4 md:grid-cols-3">
-              {/* CHAT */}
-
               <div className="group rounded-2xl border border-emerald-100 bg-emerald-50 p-5 transition duration-300 hover:-translate-y-1 hover:shadow-lg">
                 <div className="flex items-center gap-3">
                   <div className="grid h-11 w-11 place-items-center rounded-xl bg-white text-emerald-700 shadow-sm">
@@ -992,8 +1021,6 @@ export default async function HomePage() {
                 </p>
               </div>
 
-              {/* KARIL */}
-
               <div className="group rounded-2xl border border-slate-200 bg-slate-50 p-5 transition duration-300 hover:-translate-y-1 hover:border-teal-200 hover:bg-white hover:shadow-lg">
                 <div className="flex items-center gap-3">
                   <div className="grid h-11 w-11 place-items-center rounded-xl bg-teal-50 text-teal-700">
@@ -1021,8 +1048,6 @@ export default async function HomePage() {
                   tersedia.
                 </p>
               </div>
-
-              {/* METOPEN */}
 
               <div className="group rounded-2xl border border-slate-200 bg-slate-50 p-5 transition duration-300 hover:-translate-y-1 hover:border-violet-200 hover:bg-white hover:shadow-lg">
                 <div className="flex items-center gap-3">
@@ -1069,7 +1094,7 @@ export default async function HomePage() {
               <div className="inline-flex items-center gap-2 rounded-full bg-teal-50 px-3.5 py-2 text-xs font-black uppercase tracking-[0.12em] text-teal-700">
                 <GraduationCap className="h-4 w-4" />
 
-                Bukti Nilai Tuton
+                Bukti Nilai Tuton & Per Sesi
               </div>
 
               <h2 className="mt-5 text-3xl font-black tracking-[-0.045em] text-slate-950 sm:text-4xl lg:text-5xl">
@@ -1083,9 +1108,10 @@ export default async function HomePage() {
               <p className="mx-auto mt-4 max-w-2xl leading-7 text-slate-600">
                 Cari berdasarkan mata
                 kuliah, program studi,
-                semester, atau periode
-                untuk melihat seluruh
-                data nilai yang tersedia.
+                atau semester untuk
+                melihat data nilai
+                Tuton, Diskusi, dan
+                Tugas yang tersedia.
               </p>
             </div>
           </Reveal>
@@ -1120,7 +1146,7 @@ export default async function HomePage() {
               <span className="inline-flex items-center gap-2">
                 <CheckCircle2 className="h-4 w-4 text-teal-600" />
 
-                Filter periode
+                Tuton, Diskusi & Tugas
               </span>
             </div>
           </Reveal>
@@ -1218,9 +1244,10 @@ export default async function HomePage() {
               </h2>
 
               <p className="mt-3 text-sm leading-7 text-slate-600">
-                Kirim kebutuhanmu.
-                Tidak harus langsung
-                mengambil paket.
+                Bisa memilih paket
+                semester penuh atau
+                hanya satu sesi sesuai
+                kebutuhan.
               </p>
             </div>
 
@@ -1422,7 +1449,8 @@ export default async function HomePage() {
                 mata kuliah, kebutuhan,
                 dan deadline untuk
                 dicek sebelum memilih
-                layanan.
+                paket satu semester atau
+                per sesi.
               </p>
 
               <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm font-bold text-teal-50">

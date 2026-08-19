@@ -10,7 +10,6 @@ import {
 } from "react";
 
 import {
-  CheckCircle2,
   ImagePlus,
   Images,
   Loader2,
@@ -19,20 +18,89 @@ import {
   X,
 } from "lucide-react";
 
+import {
+  closeAdminAlert,
+  confirmAdmin,
+  showAdminError,
+  showAdminLoading,
+  showAdminSuccess,
+  showAdminWarning,
+} from "@/lib/admin-alert";
+
 type SelectedImage = {
-  key: string;
-  file: File;
-  preview: string;
+  key:
+    string;
+
+  file:
+    File;
+
+  preview:
+    string;
 };
 
 type StoredTestimonial = {
-  id: string;
-  label: string;
-  image: string;
-  width: number;
-  height: number;
-  sizeBytes: number;
-  createdAt: string;
+  id:
+    string;
+
+  label:
+    string;
+
+  image:
+    string;
+
+  width:
+    number;
+
+  height:
+    number;
+
+  sizeBytes:
+    number;
+
+  createdAt:
+    string;
+};
+
+type UploadResponse = {
+  ok?:
+    boolean;
+
+  message?:
+    string;
+
+  error?:
+    string;
+
+  uploaded?: {
+    id:
+      string;
+
+    label:
+      string;
+
+    image:
+      string;
+
+    width:
+      number;
+
+    height:
+      number;
+
+    sizeBytes:
+      number;
+
+    originalSizeBytes?:
+      number;
+  }[];
+
+  failed?: {
+    name:
+      string;
+
+    error:
+      string;
+  }[];
 };
 
 const MAX_FILES =
@@ -42,7 +110,8 @@ const MAX_FILE_SIZE =
   10 * 1024 * 1024;
 
 function formatBytes(
-  value: number,
+  value:
+    number,
 ) {
   if (
     value <
@@ -53,32 +122,37 @@ function formatBytes(
 
   if (
     value <
-    1024 * 1024
+    1024 *
+      1024
   ) {
     return `${(
       value /
       1024
-    ).toFixed(1)} KB`;
+    ).toFixed(
+      1,
+    )} KB`;
   }
 
   return `${(
     value /
     1024 /
     1024
-  ).toFixed(2)} MB`;
+  ).toFixed(
+    2,
+  )} MB`;
 }
 
 export function TestimonialManager() {
-  const inputRef =
-    useRef<HTMLInputElement>(
-      null,
-    );
-
   const [
     selected,
     setSelected,
   ] =
     useState<
+      SelectedImage[]
+    >([]);
+
+  const selectedRef =
+    useRef<
       SelectedImage[]
     >([]);
 
@@ -100,13 +174,17 @@ export function TestimonialManager() {
     loading,
     setLoading,
   ] =
-    useState(false);
+    useState(
+      false,
+    );
 
   const [
     loadingItems,
     setLoadingItems,
   ] =
-    useState(true);
+    useState(
+      true,
+    );
 
   const [
     deletingId,
@@ -114,25 +192,48 @@ export function TestimonialManager() {
   ] =
     useState<
       string | null
-    >(null);
+    >(
+      null,
+    );
 
-  const [
-    message,
-    setMessage,
-  ] =
-    useState<
-      string | null
-    >(null);
+  /**
+   * Simpan versi terbaru selected
+   * untuk cleanup saat component
+   * benar-benar unmount.
+   */
+  useEffect(() => {
+    selectedRef.current =
+      selected;
+  }, [
+    selected,
+  ]);
 
-  const [
-    error,
-    setError,
-  ] =
-    useState<
-      string | null
-    >(null);
+  useEffect(() => {
+    return () => {
+      for (
+        const item
+        of selectedRef.current
+      ) {
+        URL.revokeObjectURL(
+          item.preview,
+        );
+      }
+    };
+  }, []);
 
-  async function loadItems() {
+  /**
+   * =====================================
+   * LOAD DATA
+   * =====================================
+   */
+
+  async function loadItems({
+    silent =
+      false,
+  }: {
+    silent?:
+      boolean;
+  } = {}) {
     try {
       setLoadingItems(
         true,
@@ -172,12 +273,17 @@ export function TestimonialManager() {
     } catch (
       loadError
     ) {
-      setError(
-        loadError instanceof
-          Error
-          ? loadError.message
-          : "Gagal mengambil testimoni.",
-      );
+      if (
+        !silent
+      ) {
+        await showAdminError(
+          "Data gagal dimuat",
+          loadError instanceof
+            Error
+            ? loadError.message
+            : "Tidak dapat mengambil daftar testimoni.",
+        );
+      }
     } finally {
       setLoadingItems(
         false,
@@ -189,57 +295,63 @@ export function TestimonialManager() {
     void loadItems();
   }, []);
 
-  useEffect(() => {
-    return () => {
-      for (
-        const item
-        of selected
-      ) {
-        URL.revokeObjectURL(
-          item.preview,
-        );
-      }
-    };
-  }, [
-    selected,
-  ]);
+  /**
+   * =====================================
+   * ADD FILES
+   * =====================================
+   */
 
   function addFiles(
     fileList:
-      FileList |
-      File[],
+      | FileList
+      | File[],
   ) {
-    setError(null);
-    setMessage(null);
-
     const incoming =
       Array.from(
         fileList,
       );
 
-    const valid =
+    const invalidFiles =
       incoming.filter(
         (
           file,
-        ) => {
-          if (
-            ![
-              "image/jpeg",
-              "image/png",
-              "image/webp",
-            ].includes(
-              file.type,
-            )
-          ) {
-            return false;
-          }
-
-          return (
-            file.size <=
-            MAX_FILE_SIZE
-          );
-        },
+        ) =>
+          ![
+            "image/jpeg",
+            "image/png",
+            "image/webp",
+          ].includes(
+            file.type,
+          ) ||
+          file.size >
+            MAX_FILE_SIZE,
       );
+
+    const validFiles =
+      incoming.filter(
+        (
+          file,
+        ) =>
+          [
+            "image/jpeg",
+            "image/png",
+            "image/webp",
+          ].includes(
+            file.type,
+          ) &&
+          file.size <=
+            MAX_FILE_SIZE,
+      );
+
+    if (
+      invalidFiles.length >
+      0
+    ) {
+      void showAdminWarning(
+        `${invalidFiles.length} file dilewati`,
+        "Hanya PNG, JPG/JPEG, dan WebP maksimal 10 MB per gambar yang dapat diupload.",
+      );
+    }
 
     setSelected(
       (
@@ -261,10 +373,16 @@ export function TestimonialManager() {
 
         for (
           const file
-          of valid
+          of validFiles
         ) {
           const key =
-            `${file.name}-${file.size}-${file.lastModified}`;
+            [
+              file.name,
+              file.size,
+              file.lastModified,
+            ].join(
+              "-",
+            );
 
           if (
             existing.has(
@@ -292,6 +410,17 @@ export function TestimonialManager() {
                 file,
               ),
           });
+        }
+
+        if (
+          current.length +
+            validFiles.length >
+          MAX_FILES
+        ) {
+          void showAdminWarning(
+            "Maksimal 20 gambar",
+            "Sebagian gambar tidak ditambahkan karena batas bulk upload adalah 20 gambar.",
+          );
         }
 
         return [
@@ -325,13 +454,19 @@ export function TestimonialManager() {
     event.preventDefault();
 
     addFiles(
-      event.dataTransfer
-        .files,
+      event.dataTransfer.files,
     );
   }
 
+  /**
+   * =====================================
+   * REMOVE PREVIEW
+   * =====================================
+   */
+
   function removeSelected(
-    key: string,
+    key:
+      string,
   ) {
     setSelected(
       (
@@ -346,7 +481,9 @@ export function TestimonialManager() {
               key,
           );
 
-        if (found) {
+        if (
+          found
+        ) {
           URL.revokeObjectURL(
             found.preview,
           );
@@ -363,18 +500,65 @@ export function TestimonialManager() {
     );
   }
 
-  function clearSelected() {
+  function clearSelectedImmediately() {
     for (
       const item
-      of selected
+      of selectedRef.current
     ) {
       URL.revokeObjectURL(
         item.preview,
       );
     }
 
-    setSelected([]);
+    selectedRef.current =
+      [];
+
+    setSelected(
+      [],
+    );
   }
+
+  async function handleClearSelected() {
+    if (
+      selected.length ===
+      0
+    ) {
+      return;
+    }
+
+    const confirmed =
+      await confirmAdmin({
+        title:
+          "Hapus semua pilihan?",
+
+        text:
+          `${selected.length} gambar akan dihapus dari daftar upload. Gambar yang sudah tersimpan di database tidak terpengaruh.`,
+
+        confirmText:
+          "Ya, hapus pilihan",
+
+        cancelText:
+          "Batal",
+
+        icon:
+          "warning",
+
+        destructive:
+          true,
+      });
+
+    if (
+      confirmed
+    ) {
+      clearSelectedImmediately();
+    }
+  }
+
+  /**
+   * =====================================
+   * UPLOAD
+   * =====================================
+   */
 
   async function handleSubmit(
     event:
@@ -386,10 +570,48 @@ export function TestimonialManager() {
       selected.length ===
       0
     ) {
-      setError(
-        "Pilih minimal satu screenshot.",
+      await showAdminWarning(
+        "Belum ada gambar",
+        "Pilih minimal satu screenshot testimoni terlebih dahulu.",
       );
 
+      return;
+    }
+
+    const totalSize =
+      selected.reduce(
+        (
+          total,
+          item,
+        ) =>
+          total +
+          item.file.size,
+        0,
+      );
+
+    const confirmed =
+      await confirmAdmin({
+        title:
+          `Upload ${selected.length} testimoni?`,
+
+        text:
+          `Total ukuran awal ${formatBytes(
+            totalSize,
+          )}. Gambar akan dioptimalkan ke WebP sebelum disimpan ke database.`,
+
+        confirmText:
+          "Ya, upload",
+
+        cancelText:
+          "Periksa lagi",
+
+        icon:
+          "question",
+      });
+
+    if (
+      !confirmed
+    ) {
       return;
     }
 
@@ -398,8 +620,10 @@ export function TestimonialManager() {
         true,
       );
 
-      setError(null);
-      setMessage(null);
+      showAdminLoading(
+        "Mengupload testimoni",
+        "Gambar sedang dioptimalkan dan disimpan ke database. Jangan tutup halaman.",
+      );
 
       const formData =
         new FormData();
@@ -432,19 +656,10 @@ export function TestimonialManager() {
         );
 
       const data =
-        (await response.json()) as {
-          message?:
-            string;
+        (await response.json()) as
+          UploadResponse;
 
-          error?:
-            string;
-
-          uploaded?:
-            unknown[];
-
-          failed?:
-            unknown[];
-        };
+      closeAdminAlert();
 
       if (
         !response.ok
@@ -455,24 +670,50 @@ export function TestimonialManager() {
         );
       }
 
-      setMessage(
-        data.message ||
-          "Upload berhasil.",
+      const uploadedCount =
+        data.uploaded?.length ??
+        selected.length;
+
+      const failedCount =
+        data.failed?.length ??
+        0;
+
+      setLabel(
+        "",
       );
 
-      setLabel("");
+      clearSelectedImmediately();
 
-      clearSelected();
+      await loadItems({
+        silent:
+          true,
+      });
 
-      await loadItems();
+      if (
+        failedCount >
+        0
+      ) {
+        await showAdminWarning(
+          `${uploadedCount} berhasil, ${failedCount} gagal`,
+          "Gambar yang berhasil sudah masuk database. Periksa kembali file yang gagal.",
+        );
+      } else {
+        await showAdminSuccess(
+          `${uploadedCount} testimoni berhasil diupload`,
+          "Testimoni baru sudah tersimpan dan siap tampil di website.",
+        );
+      }
     } catch (
       uploadError
     ) {
-      setError(
+      closeAdminAlert();
+
+      await showAdminError(
+        "Upload gagal",
         uploadError instanceof
           Error
           ? uploadError.message
-          : "Upload gagal.",
+          : "Tidak dapat mengupload testimoni.",
       );
     } finally {
       setLoading(
@@ -481,13 +722,36 @@ export function TestimonialManager() {
     }
   }
 
+  /**
+   * =====================================
+   * DELETE STORED TESTIMONIAL
+   * =====================================
+   */
+
   async function deleteItem(
-    id: string,
+    item:
+      StoredTestimonial,
   ) {
     const confirmed =
-      window.confirm(
-        "Hapus testimoni ini?",
-      );
+      await confirmAdmin({
+        title:
+          "Hapus testimoni?",
+
+        text:
+          `“${item.label}” akan dihapus permanen dari database dan tidak lagi tampil di website.`,
+
+        confirmText:
+          "Ya, hapus",
+
+        cancelText:
+          "Batal",
+
+        icon:
+          "warning",
+
+        destructive:
+          true,
+      });
 
     if (
       !confirmed
@@ -497,7 +761,12 @@ export function TestimonialManager() {
 
     try {
       setDeletingId(
-        id,
+        item.id,
+      );
+
+      showAdminLoading(
+        "Menghapus testimoni",
+        "Sedang memperbarui database...",
       );
 
       const response =
@@ -515,7 +784,7 @@ export function TestimonialManager() {
             body:
               JSON.stringify({
                 ids: [
-                  id,
+                  item.id,
                 ],
               }),
           },
@@ -523,16 +792,27 @@ export function TestimonialManager() {
 
       const data =
         (await response.json()) as {
+          ok?:
+            boolean;
+
+          deleted?:
+            number;
+
           error?:
             string;
+
+          message?:
+            string;
         };
+
+      closeAdminAlert();
 
       if (
         !response.ok
       ) {
         throw new Error(
           data.error ||
-            "Gagal menghapus.",
+            "Gagal menghapus testimoni.",
         );
       }
 
@@ -542,20 +822,28 @@ export function TestimonialManager() {
         ) =>
           current.filter(
             (
-              item,
+              storedItem,
             ) =>
-              item.id !==
-              id,
+              storedItem.id !==
+              item.id,
           ),
+      );
+
+      await showAdminSuccess(
+        "Testimoni dihapus",
+        "Data sudah dihapus dari database.",
       );
     } catch (
       deleteError
     ) {
-      setError(
+      closeAdminAlert();
+
+      await showAdminError(
+        "Gagal menghapus",
         deleteError instanceof
           Error
           ? deleteError.message
-          : "Gagal menghapus.",
+          : "Tidak dapat menghapus testimoni.",
       );
     } finally {
       setDeletingId(
@@ -566,6 +854,10 @@ export function TestimonialManager() {
 
   return (
     <div className="space-y-8">
+      {/* ================================= */}
+      {/* UPLOAD FORM */}
+      {/* ================================= */}
+
       <form
         onSubmit={
           handleSubmit
@@ -589,12 +881,14 @@ export function TestimonialManager() {
               event,
             ) =>
               setLabel(
-                event.target
-                  .value,
+                event.target.value,
               )
             }
             placeholder="Contoh: Customer Manajemen"
-            className="mt-2 min-h-12 w-full rounded-xl border border-slate-200 px-4 outline-none focus:border-teal-500 focus:ring-4 focus:ring-teal-100"
+            maxLength={
+              100
+            }
+            className="mt-2 min-h-12 w-full rounded-xl border border-slate-200 px-4 text-slate-950 outline-none transition focus:border-teal-500 focus:ring-4 focus:ring-teal-100"
           />
 
           <p className="mt-2 text-xs leading-5 text-slate-500">
@@ -616,9 +910,6 @@ export function TestimonialManager() {
           className="flex cursor-pointer flex-col items-center justify-center rounded-[1.5rem] border-2 border-dashed border-slate-300 bg-slate-50 px-6 py-10 text-center transition hover:border-teal-400 hover:bg-teal-50"
         >
           <input
-            ref={
-              inputRef
-            }
             type="file"
             multiple
             accept="image/png,image/jpeg,image/webp"
@@ -638,9 +929,9 @@ export function TestimonialManager() {
           </p>
 
           <p className="mt-2 text-sm text-slate-500">
-            Maksimal 20 gambar
-            sekaligus · 10 MB per
-            gambar
+            PNG, JPG, atau WebP ·
+            maksimal 20 gambar ·
+            10 MB per gambar
           </p>
 
           <span className="mt-4 rounded-xl bg-slate-950 px-4 py-2 text-sm font-black text-white">
@@ -648,23 +939,45 @@ export function TestimonialManager() {
           </span>
         </label>
 
+        {/* ================================= */}
+        {/* SELECTED PREVIEW */}
+        {/* ================================= */}
+
         {selected.length >
           0 && (
           <div>
             <div className="flex items-center justify-between gap-3">
-              <p className="font-black text-slate-950">
-                {
-                  selected.length
-                }{" "}
-                gambar dipilih
-              </p>
+              <div>
+                <p className="font-black text-slate-950">
+                  {
+                    selected.length
+                  }{" "}
+                  gambar dipilih
+                </p>
+
+                <p className="mt-1 text-xs font-semibold text-slate-400">
+                  Total{" "}
+                  {formatBytes(
+                    selected.reduce(
+                      (
+                        total,
+                        item,
+                      ) =>
+                        total +
+                        item.file
+                          .size,
+                      0,
+                    ),
+                  )}
+                </p>
+              </div>
 
               <button
                 type="button"
-                onClick={
-                  clearSelected
+                onClick={() =>
+                  void handleClearSelected()
                 }
-                className="text-sm font-black text-rose-600"
+                className="text-sm font-black text-rose-600 transition hover:text-rose-700"
               >
                 Hapus Semua
               </button>
@@ -679,7 +992,7 @@ export function TestimonialManager() {
                     key={
                       item.key
                     }
-                    className="relative overflow-hidden rounded-2xl border border-slate-200 bg-white"
+                    className="relative overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
@@ -687,10 +1000,9 @@ export function TestimonialManager() {
                         item.preview
                       }
                       alt={
-                        item.file
-                          .name
+                        item.file.name
                       }
-                      className="aspect-[9/16] w-full object-cover object-top"
+                      className="aspect-[9/16] w-full bg-slate-100 object-cover object-top"
                     />
 
                     <button
@@ -700,7 +1012,8 @@ export function TestimonialManager() {
                           item.key,
                         )
                       }
-                      className="absolute right-2 top-2 grid h-8 w-8 place-items-center rounded-full bg-slate-950/80 text-white"
+                      aria-label={`Hapus ${item.file.name} dari pilihan`}
+                      className="absolute right-2 top-2 grid h-8 w-8 place-items-center rounded-full bg-slate-950/80 text-white shadow-lg transition hover:bg-rose-600"
                     >
                       <X className="h-4 w-4" />
                     </button>
@@ -708,15 +1021,13 @@ export function TestimonialManager() {
                     <div className="p-3">
                       <p className="truncate text-xs font-bold text-slate-700">
                         {
-                          item.file
-                            .name
+                          item.file.name
                         }
                       </p>
 
                       <p className="mt-1 text-[11px] text-slate-400">
                         {formatBytes(
-                          item.file
-                            .size,
+                          item.file.size,
                         )}
                       </p>
                     </div>
@@ -727,20 +1038,6 @@ export function TestimonialManager() {
           </div>
         )}
 
-        {error && (
-          <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-bold text-rose-700">
-            {error}
-          </div>
-        )}
-
-        {message && (
-          <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-bold text-emerald-700">
-            <CheckCircle2 className="h-4 w-4" />
-
-            {message}
-          </div>
-        )}
-
         <button
           type="submit"
           disabled={
@@ -748,13 +1045,13 @@ export function TestimonialManager() {
             selected.length ===
               0
           }
-          className="inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-xl bg-teal-700 px-5 py-3.5 font-black text-white transition hover:bg-teal-800 disabled:opacity-50"
+          className="inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-xl bg-teal-700 px-5 py-3.5 font-black text-white transition hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-50"
         >
           {loading ? (
             <>
               <Loader2 className="h-5 w-5 animate-spin" />
 
-              Mengoptimalkan & Upload...
+              Memproses...
             </>
           ) : (
             <>
@@ -769,14 +1066,18 @@ export function TestimonialManager() {
           )}
         </button>
 
-        <div className="rounded-xl bg-slate-50 p-4 text-xs leading-6 text-slate-500">
-          PNG/JPG/WebP akan
-          dioptimalkan oleh server
+        <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs leading-6 text-slate-500">
+          Gambar akan dioptimalkan
           menjadi WebP sebelum
           disimpan langsung ke
-          database.
+          database. File asli tidak
+          disimpan.
         </div>
       </form>
+
+      {/* ================================= */}
+      {/* STORED TESTIMONIAL */}
+      {/* ================================= */}
 
       <section className="border-t border-slate-200 pt-8">
         <div className="flex items-center gap-3">
@@ -795,12 +1096,27 @@ export function TestimonialManager() {
 
         {loadingItems ? (
           <div className="grid min-h-40 place-items-center">
-            <Loader2 className="h-6 w-6 animate-spin text-teal-700" />
+            <div className="text-center">
+              <Loader2 className="mx-auto h-6 w-6 animate-spin text-teal-700" />
+
+              <p className="mt-3 text-sm font-semibold text-slate-400">
+                Memuat testimoni...
+              </p>
+            </div>
           </div>
         ) : items.length ===
           0 ? (
-          <div className="mt-5 rounded-2xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500">
-            Belum ada testimoni.
+          <div className="mt-5 rounded-2xl border border-dashed border-slate-300 p-8 text-center">
+            <Images className="mx-auto h-8 w-8 text-slate-300" />
+
+            <p className="mt-3 text-sm font-bold text-slate-600">
+              Belum ada testimoni
+            </p>
+
+            <p className="mt-1 text-xs text-slate-400">
+              Screenshot yang diupload
+              akan tampil di sini.
+            </p>
           </div>
         ) : (
           <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
@@ -812,7 +1128,7 @@ export function TestimonialManager() {
                   key={
                     item.id
                   }
-                  className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"
+                  className="group overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
@@ -854,11 +1170,11 @@ export function TestimonialManager() {
                         item.id
                       }
                       onClick={() =>
-                        deleteItem(
-                          item.id,
+                        void deleteItem(
+                          item,
                         )
                       }
-                      className="mt-3 inline-flex items-center gap-2 text-xs font-black text-rose-600 disabled:opacity-50"
+                      className="mt-3 inline-flex min-h-9 items-center gap-2 rounded-lg px-2 text-xs font-black text-rose-600 transition hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       {deletingId ===
                       item.id ? (

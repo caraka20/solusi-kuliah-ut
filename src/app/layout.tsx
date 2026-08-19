@@ -44,6 +44,12 @@ export const viewport:
       "#0f172a",
   };
 
+const shareTitle =
+  "Jasa Tugas UT | Tuton, KARIL & Metopen Mulai Rp100 Ribu";
+
+const shareDescription =
+  "Tuton lengkap, Diskusi & Tugas per sesi, KARIL, dan Metode Penelitian untuk mahasiswa UT. Lihat paket, harga promo, testimoni chat, bukti nilai, dan hasil.";
+
 export const metadata:
   Metadata = {
     metadataBase:
@@ -107,26 +113,10 @@ export const metadata:
         siteConfig.brandName,
 
       title:
-        siteConfig.seoTitle,
+        shareTitle,
 
       description:
-        siteConfig.description,
-
-      images: [
-        {
-          url:
-            "/brand/og-image.png",
-
-          width:
-            1200,
-
-          height:
-            630,
-
-          alt:
-            siteConfig.brandName,
-        },
-      ],
+        shareDescription,
     },
 
     twitter: {
@@ -134,14 +124,15 @@ export const metadata:
         "summary_large_image",
 
       title:
-        siteConfig.seoTitle,
+        shareTitle,
 
       description:
-        siteConfig.description,
+        shareDescription,
+    },
 
-      images: [
-        "/brand/og-image.png",
-      ],
+    alternates: {
+      canonical:
+        siteConfig.url,
     },
   };
 
