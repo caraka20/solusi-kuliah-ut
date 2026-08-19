@@ -1,23 +1,49 @@
-import { getGradeTestimonials } from "@/lib/grade-testimonials";
-import { GradeTestimonialsClient } from "@/components/grade-testimonials-client";
+import {
+  GradeTestimonialsClient,
+} from "@/components/grade-testimonials-client";
 
-export function GradeTestimonials({ compact = false }: { compact?: boolean }) {
-  const testimonials = getGradeTestimonials();
+import {
+  getGradeTestimonials,
+} from "@/lib/grade-testimonials";
 
-  const programs = Array.from(
-    new Set(testimonials.map((testimonial) => testimonial.program)),
-  ).sort((a, b) => a.localeCompare(b, "id"));
+export function GradeTestimonials({
+  compact = false,
+}: {
+  compact?: boolean;
+}) {
+  const testimonials =
+    getGradeTestimonials();
 
-  const periods = Array.from(
-    new Set(testimonials.map((testimonial) => testimonial.period)),
-  ).sort((a, b) => b.localeCompare(a, "id", { numeric: true }));
+  const programs =
+    Array.from(
+      new Set(
+        testimonials.map(
+          (
+            testimonial,
+          ) =>
+            testimonial.program,
+        ),
+      ),
+    ).sort(
+      (
+        first,
+        second,
+      ) =>
+        first.localeCompare(
+          second,
+          "id",
+        ),
+    );
 
   return (
     <GradeTestimonialsClient
       compact={compact}
-      testimonials={testimonials}
-      programs={programs}
-      periods={periods}
+      testimonials={
+        testimonials
+      }
+      programs={
+        programs
+      }
     />
   );
 }

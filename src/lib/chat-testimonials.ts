@@ -1,64 +1,33 @@
 import "server-only";
 
-import fs from "node:fs/promises";
-import path from "node:path";
+import {
+  listPublishedChatTestimonials,
+} from "@/lib/testimonial-db";
 
-import type { ChatTestimonial } from "@/types/chat-testimonial";
-
-const CHAT_DIRECTORY = path.join(
-  process.cwd(),
-  "public",
-  "testimonials",
-  "chat",
-);
-
-const allowedExtensions = new Set([
-  ".png",
-  ".jpg",
-  ".jpeg",
-  ".webp",
-]);
+import type {
+  ChatTestimonial,
+} from "@/types/chat-testimonial";
 
 export async function getChatTestimonials(): Promise<
   ChatTestimonial[]
 > {
-  try {
-    const entries = await fs.readdir(CHAT_DIRECTORY, {
-      withFileTypes: true,
-    });
+  const rows =
+    listPublishedChatTestimonials();
 
-    const files = entries
-      .filter((entry) => {
-        if (!entry.isFile()) {
-          return false;
-        }
+  return rows.map(
+    (
+      row,
+      index,
+    ) => ({
+      id:
+        row.id,
 
-        const extension = path
-          .extname(entry.name)
-          .toLowerCase();
+      image:
+        `/api/testimonials/chat/${row.id}/image`,
 
-        return allowedExtensions.has(extension);
-      })
-      .map((entry) => entry.name)
-      .sort((first, second) =>
-        first.localeCompare(second, "id-ID", {
-          numeric: true,
-          sensitivity: "base",
-        }),
-      );
-
-    return files.map((fileName, index) => ({
-      id: `chat-pelanggan-${index + 1}`,
-      image: `/testimonials/chat/${fileName}`,
-      label: `Chat pelanggan ${index + 1}`,
-    }));
-  } catch (error) {
-    console.error(
-      "Folder screenshot chat pelanggan tidak dapat dibaca:",
-      CHAT_DIRECTORY,
-      error,
-    );
-
-    return [];
-  }
+      label:
+        row.label ||
+        `Chat pelanggan ${index + 1}`,
+    }),
+  );
 }

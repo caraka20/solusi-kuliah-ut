@@ -2,10 +2,10 @@ import type {
   LucideIcon,
 } from "lucide-react";
 
-import Link from "next/link";
-
 import {
+  ArrowDown,
   ArrowRight,
+  BadgeCheck,
   BookOpenText,
   Check,
   CheckCircle2,
@@ -19,14 +19,23 @@ import {
   ShieldCheck,
   Sparkles,
   Users,
+  Zap,
 } from "lucide-react";
+
+import {
+  GradeTestimonials,
+} from "@/components/grade-testimonials";
+
+import {
+  ProofGallery,
+} from "@/components/proof-gallery";
 
 import {
   Reveal,
 } from "@/components/reveal";
 
 import {
-  services as serviceCatalog,
+  services,
   type Service,
   type ServiceId,
 } from "@/data/services";
@@ -34,6 +43,18 @@ import {
 import {
   siteConfig,
 } from "@/data/site";
+
+import {
+  getChatTestimonials,
+} from "@/lib/chat-testimonials";
+
+import {
+  getKarilResults,
+} from "@/lib/karil-results";
+
+import {
+  getMetopenResults,
+} from "@/lib/metopen-results";
 
 type MainServiceId =
   Extract<
@@ -53,58 +74,112 @@ const serviceIcons:
     MainServiceId,
     LucideIcon
   > = {
-    tuton: GraduationCap,
-    karil: FileText,
-    metopen: BookOpenText,
+    tuton:
+      GraduationCap,
+
+    karil:
+      FileText,
+
+    metopen:
+      BookOpenText,
+  };
+
+const serviceAccent:
+  Record<
+    MainServiceId,
+    {
+      label: string;
+      popular?: boolean;
+    }
+  > = {
+    tuton: {
+      label:
+        "Paling Banyak Dipilih",
+
+      popular:
+        true,
+    },
+
+    karil: {
+      label:
+        "Artikel Ilmiah UT",
+    },
+
+    metopen: {
+      label:
+        "Proposal Penelitian",
+    },
   };
 
 const advantages = [
   {
-    title:
-      "Fokus mahasiswa UT",
-
-    description:
-      "Layanan disusun berdasarkan pola mata kuliah, aktivitas, dan instruksi akademik Universitas Terbuka.",
-
     icon:
       GraduationCap,
+
+    title:
+      "Fokus Mahasiswa UT",
+
+    description:
+      "Layanan disesuaikan dengan pola mata kuliah, Tuton, KARIL, dan Metode Penelitian Universitas Terbuka.",
   },
 
   {
-    title:
-      "Kebutuhan dicek dulu",
-
-    description:
-      "Instruksi, bahan, program studi, tahap pengerjaan, dan deadline diperiksa sebelum layanan dikonfirmasi.",
-
     icon:
       SearchCheck,
+
+    title:
+      "Kebutuhan Dicek Dulu",
+
+    description:
+      "Program studi, mata kuliah, instruksi, bahan, tahap pekerjaan, dan deadline diperiksa sebelum layanan dikonfirmasi.",
   },
 
   {
+    icon:
+      FileCheck2,
+
     title:
-      "Privasi dijaga",
+      "Penyusunan Terstruktur",
 
     description:
-      "Data dan dokumen digunakan hanya untuk kebutuhan konsultasi dan penyusunan pekerjaan akademik.",
+      "Pekerjaan disusun secara runtut dengan perhatian pada materi, struktur, referensi, bahasa, dan format.",
+  },
 
+  {
     icon:
       ShieldCheck,
+
+    title:
+      "Privasi Dijaga",
+
+    description:
+      "Data dan dokumen customer digunakan hanya untuk kebutuhan layanan dan komunikasi terkait pesanan.",
   },
 
   {
-    title:
-      "Revisi terarah",
-
-    description:
-      "Draft dan catatan tutor dapat ditindaklanjuti sesuai cakupan serta periode revisi layanan.",
-
     icon:
       MessageCircle,
+
+    title:
+      "Konsultasi Langsung",
+
+    description:
+      "Kebutuhan dapat dibicarakan melalui WhatsApp sebelum customer menentukan paket.",
+  },
+
+  {
+    icon:
+      Zap,
+
+    title:
+      "Revisi Terarah",
+
+    description:
+      "Catatan dan kebutuhan perbaikan dapat ditindaklanjuti sesuai cakupan serta periode revisi layanan.",
   },
 ] as const;
 
-const steps = [
+const orderSteps = [
   {
     number:
       "01",
@@ -113,7 +188,7 @@ const steps = [
       "Kirim kebutuhan",
 
     description:
-      "Kirim mata kuliah, instruksi, bahan yang tersedia, tahap pengerjaan, dan deadline.",
+      "Kirim program studi, mata kuliah, instruksi, bahan yang sudah tersedia, dan deadline.",
   },
 
   {
@@ -121,10 +196,10 @@ const steps = [
       "02",
 
     title:
-      "Kami periksa",
+      "Kami cek",
 
     description:
-      "Admin memeriksa kebutuhan, ketersediaan bidang, tingkat kesulitan, dan cakupan layanan.",
+      "Admin memeriksa cakupan pekerjaan, ketersediaan bidang, materi, dan deadline.",
   },
 
   {
@@ -132,10 +207,10 @@ const steps = [
       "03",
 
     title:
-      "Konfirmasi layanan",
+      "Konfirmasi paket",
 
     description:
-      "Harga, jadwal, ruang lingkup penyusunan, dan ketentuan revisi dikonfirmasi terlebih dahulu.",
+      "Harga, cakupan layanan, jadwal pengerjaan, dan ketentuan revisi dikonfirmasi terlebih dahulu.",
   },
 
   {
@@ -143,52 +218,68 @@ const steps = [
       "04",
 
     title:
-      "Penyusunan dimulai",
+      "Proses dimulai",
 
     description:
-      "Draft, penyuntingan, konsultasi, dan revisi diproses sesuai layanan yang dipilih.",
+      "Pengerjaan dan revisi diproses sesuai layanan yang telah dipilih.",
   },
 ] as const;
 
 const faqs = [
   {
     question:
-      "Apa yang termasuk layanan Tuton?",
+      "Layanan apa saja yang tersedia?",
 
     answer:
-      "Layanan mencakup pemetaan jadwal Sesi 1–8, bantuan penyusunan draft Diskusi pada Sesi 1, 2, 4, 6, dan 8, serta draft Tugas pada Sesi 3, 5, dan 7 sesuai paket yang dipilih.",
+      "Layanan utama meliputi Tuton satu semester, KARIL, dan Metode Penelitian. Paket satu sesi Diskusi dan satu sesi Tugas juga tersedia sesuai kebutuhan.",
   },
 
   {
     question:
-      "Apakah akun Tuton tetap dipegang mahasiswa?",
+      "Apakah tersedia untuk berbagai program studi UT?",
 
     answer:
-      "Ya. Akun dan password tetap berada dalam kendali mahasiswa. Absensi, aktivitas langsung, penyesuaian akhir, dan pengumpulan tetap dilakukan mahasiswa sesuai ketentuan akademik UT.",
+      "Tersedia untuk berbagai program studi sesuai ketersediaan bidang. Kirim mata kuliah atau topik terlebih dahulu agar kebutuhan dapat diperiksa.",
   },
 
   {
     question:
-      "Apakah nilai tertentu dapat dijamin?",
+      "Apa saja yang termasuk paket Tuton?",
 
     answer:
-      "Nilai akhir merupakan kewenangan tutor dan Universitas Terbuka. Layanan berfokus pada kualitas struktur, relevansi jawaban, penggunaan referensi, penyuntingan, serta revisi berdasarkan umpan balik.",
+      "Cakupan paket mengikuti data layanan Tuton yang berlaku, termasuk kebutuhan Diskusi dan Tugas sesuai sesi hingga batas SKS yang tercantum pada paket.",
   },
 
   {
     question:
-      "Apakah KARIL dan Metopen tersedia untuk berbagai program studi?",
+      "Apa saja yang termasuk layanan KARIL?",
 
     answer:
-      "Tersedia untuk berbagai program studi sesuai ketersediaan bidang. Topik, instruksi, dan bahan akan diperiksa sebelum layanan dikonfirmasi.",
+      "Layanan KARIL mencakup rangkaian tugas KARIL, penentuan topik atau judul, penyusunan bagian artikel, referensi, pemeriksaan similarity, penyuntingan, dan revisi sesuai cakupan paket.",
   },
 
   {
     question:
-      "Apakah similarity atau AI score dijamin di bawah 30%?",
+      "Apa saja yang termasuk Metode Penelitian?",
 
     answer:
-      "Penyuntingan diarahkan untuk menjaga orisinalitas, sitasi yang tepat, dan tingkat similarity yang wajar. Hasil alat pemeriksaan dapat berbeda antarplatform serta tidak dapat dijamin secara mutlak.",
+      "Layanan mencakup topik dan judul penelitian, daftar isi, abstrak, pendahuluan, kajian pustaka, metode penelitian, daftar pustaka, penyuntingan, pemeriksaan similarity, dan revisi sesuai paket.",
+  },
+
+  {
+    question:
+      "Bisa konsultasi terlebih dahulu?",
+
+    answer:
+      "Bisa. Kirim kebutuhan melalui WhatsApp dan admin akan mengecek layanan yang paling sesuai sebelum pesanan dikonfirmasi.",
+  },
+
+  {
+    question:
+      "Bagaimana dengan similarity dan AI Score?",
+
+    answer:
+      "Hasil alat pemeriksaan dapat berbeda berdasarkan platform, basis data, konfigurasi, serta waktu pemeriksaan. Data pada bukti hasil ditampilkan sesuai hasil pemeriksaan yang tersedia.",
   },
 ] as const;
 
@@ -196,7 +287,7 @@ function getService(
   id: MainServiceId,
 ): Service {
   const service =
-    serviceCatalog.find(
+    services.find(
       (item) =>
         item.id === id,
     );
@@ -218,6 +309,9 @@ const mainServices =
 
       icon:
         serviceIcons[id],
+
+      accent:
+        serviceAccent[id],
     }),
   );
 
@@ -258,171 +352,273 @@ function getDiscountPercentage(
   );
 }
 
-export default function HomePage() {
+function createWhatsAppHref(
+  message: string,
+) {
+  return `https://wa.me/${siteConfig.whatsappNumber}?text=${encodeURIComponent(
+    message,
+  )}`;
+}
+
+export default async function HomePage() {
+  const [
+    chatTestimonials,
+    karilResults,
+    metopenResults,
+  ] =
+    await Promise.all([
+      getChatTestimonials(),
+      getKarilResults(),
+      getMetopenResults(),
+    ]);
+
   const whatsappHref =
-    `https://wa.me/${siteConfig.whatsappNumber}?text=${encodeURIComponent(
-      "Halo Admin Solusi Kuliah UT, saya ingin konsultasi mengenai layanan Tuton, KARIL, atau Metode Penelitian.",
-    )}`;
+    createWhatsAppHref(
+      "Halo Admin Solusi Kuliah UT, saya melihat landing page dan ingin konsultasi mengenai layanan Tuton, KARIL, atau Metode Penelitian.",
+    );
 
   return (
     <main className="overflow-hidden bg-white">
+      {/* ================================================= */}
       {/* HERO */}
-      <section className="relative overflow-hidden bg-slate-950">
-        <div className="pointer-events-none absolute -left-36 -top-24 h-[28rem] w-[28rem] rounded-full bg-teal-500/10 blur-[110px]" />
+      {/* ================================================= */}
 
-        <div className="pointer-events-none absolute -right-40 bottom-0 h-[30rem] w-[30rem] rounded-full bg-sky-500/10 blur-[120px]" />
+      <section
+        id="beranda"
+        className="relative overflow-hidden bg-slate-950"
+      >
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_15%_10%,rgba(20,184,166,0.18),transparent_32%),radial-gradient(circle_at_90%_80%,rgba(14,165,233,0.12),transparent_30%)]" />
 
-        <div className="relative mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 sm:py-20 lg:grid-cols-[1.08fr_.92fr] lg:items-center lg:px-8 lg:py-24">
+        <div className="pointer-events-none absolute -left-40 top-1/3 h-96 w-96 rounded-full bg-teal-400/5 blur-[110px]" />
+
+        <div className="pointer-events-none absolute -right-40 bottom-0 h-96 w-96 rounded-full bg-cyan-400/5 blur-[110px]" />
+
+        <div className="relative mx-auto grid min-h-[calc(100svh-72px)] max-w-7xl gap-10 px-4 py-12 sm:px-6 sm:py-16 lg:grid-cols-[1.08fr_.92fr] lg:items-center lg:px-8 lg:py-20">
+          {/* HERO COPY */}
+
           <Reveal direction="right">
             <div>
               <div className="inline-flex items-center gap-2 rounded-full border border-teal-400/20 bg-teal-400/10 px-3.5 py-2 text-xs font-black uppercase tracking-[0.12em] text-teal-300">
                 <Sparkles className="h-4 w-4" />
 
-                Jasa Penyusunan Akademik UT
+                Khusus Mahasiswa UT
               </div>
 
-              <h1 className="mt-6 max-w-4xl text-4xl font-black leading-[1.05] tracking-[-0.055em] text-white sm:text-5xl lg:text-[4rem]">
-                Tuton, KARIL, dan Metode Penelitian
+              <h1 className="mt-5 max-w-4xl text-[2.55rem] font-black leading-[1.04] tracking-[-0.055em] text-white sm:text-5xl lg:text-[4.2rem]">
+                Tuton, KARIL, dan
+                Metode Penelitian
+
                 <span className="text-teal-300">
                   {" "}
-                  lebih terarah.
+                  lebih mudah dikelola.
                 </span>
               </h1>
 
-              <p className="mt-6 max-w-2xl text-base leading-8 text-slate-300 sm:text-lg">
-                Jasa penyusunan draft, penyuntingan naskah,
-                konsultasi struktur, penggunaan referensi,
-                dan revisi untuk kebutuhan mahasiswa UT.
+              <p className="mt-5 max-w-2xl text-base leading-7 text-slate-300 sm:text-lg sm:leading-8">
+                Layanan khusus mahasiswa
+                Universitas Terbuka untuk
+                kebutuhan{" "}
+
+                <strong className="font-black text-white">
+                  Tuton, KARIL, dan Metode
+                  Penelitian
+                </strong>
+
+                , dengan detail paket,
+                harga, testimoni, dan
+                bukti hasil yang bisa
+                dilihat langsung.
               </p>
 
-              <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+              {/* CTA */}
+
+              <div className="mt-7 flex flex-col gap-3 sm:flex-row">
                 <a
-                  href={whatsappHref}
+                  href={
+                    whatsappHref
+                  }
                   target="_blank"
                   rel="noreferrer"
-                  className="group inline-flex min-h-14 items-center justify-center gap-2 rounded-2xl bg-emerald-500 px-6 py-3.5 font-black text-slate-950 shadow-lg shadow-emerald-900/20 transition duration-300 hover:-translate-y-1 hover:bg-emerald-400 hover:shadow-xl"
+                  className="group inline-flex min-h-14 items-center justify-center gap-2 rounded-2xl bg-emerald-500 px-6 py-3.5 font-black text-slate-950 shadow-xl shadow-emerald-950/20 transition duration-300 hover:-translate-y-1 hover:bg-emerald-400 hover:shadow-2xl"
                 >
-                  <MessageCircle className="h-5 w-5 transition-transform group-hover:scale-110" />
+                  <MessageCircle className="h-5 w-5 transition-transform duration-300 group-hover:scale-110" />
 
-                  Konsultasi WhatsApp
+                  Konsultasi Gratis
                 </a>
 
                 <a
                   href="#layanan"
                   className="group inline-flex min-h-14 items-center justify-center gap-2 rounded-2xl border border-white/15 bg-white/5 px-6 py-3.5 font-black text-white transition duration-300 hover:border-white/30 hover:bg-white/10"
                 >
-                  Lihat Harga
+                  Lihat Paket & Harga
 
-                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                  <ArrowDown className="h-4 w-4 transition-transform duration-300 group-hover:translate-y-1" />
                 </a>
               </div>
 
-              <div className="mt-8 flex flex-wrap gap-x-6 gap-y-3 text-sm font-bold text-slate-300">
+              {/* TRUST */}
+
+              <div className="mt-7 flex flex-wrap gap-x-5 gap-y-3 text-sm font-bold text-slate-300">
                 <span className="inline-flex items-center gap-2">
-                  <CheckCircle2 className="h-4 w-4 text-teal-400" />
+                  <CheckCircle2 className="h-4 w-4 shrink-0 text-teal-400" />
 
                   Sejak{" "}
                   {siteConfig.since}
                 </span>
 
                 <span className="inline-flex items-center gap-2">
-                  <CheckCircle2 className="h-4 w-4 text-teal-400" />
+                  <CheckCircle2 className="h-4 w-4 shrink-0 text-teal-400" />
 
-                  Berbagai program studi
+                  Berbagai Program Studi
                 </span>
 
                 <span className="inline-flex items-center gap-2">
-                  <CheckCircle2 className="h-4 w-4 text-teal-400" />
+                  <CheckCircle2 className="h-4 w-4 shrink-0 text-teal-400" />
 
-                  Konsultasi setiap hari
+                  Konsultasi WhatsApp
                 </span>
               </div>
+
+              <p className="mt-5 max-w-xl text-xs leading-5 text-slate-500">
+                Kirim program studi,
+                mata kuliah, jenis
+                kebutuhan, dan deadline
+                agar admin dapat
+                mengecek layanan yang
+                sesuai.
+              </p>
             </div>
           </Reveal>
 
-          {/* HERO SERVICE LIST */}
+          {/* HERO PROMO */}
+
           <Reveal
             direction="left"
             delay={120}
           >
             <div className="group relative">
-              <div className="absolute -inset-3 rounded-[2.3rem] bg-gradient-to-br from-teal-400/20 via-cyan-400/10 to-transparent opacity-70 blur-2xl transition duration-700 group-hover:opacity-100" />
+              <div className="absolute -inset-3 rounded-[2.3rem] bg-gradient-to-br from-teal-400/20 via-cyan-400/10 to-transparent opacity-80 blur-2xl transition duration-700 group-hover:opacity-100" />
 
-              <div className="relative rounded-[2rem] bg-white p-5 shadow-2xl transition duration-500 group-hover:-translate-y-1 sm:p-7">
-                <p className="text-xs font-black uppercase tracking-[0.14em] text-teal-700">
-                  Promo Layanan Utama
-                </p>
+              <div className="relative overflow-hidden rounded-[2rem] border border-white/10 bg-white shadow-2xl transition duration-500 group-hover:-translate-y-1">
+                <div className="flex items-center justify-between gap-3 bg-slate-900 px-5 py-3.5">
+                  <span className="inline-flex items-center gap-2 text-xs font-black uppercase tracking-[0.1em] text-teal-300">
+                    <Zap className="h-4 w-4" />
 
-                <h2 className="mt-2 text-2xl font-black tracking-[-0.035em] text-slate-950">
-                  Pilih kebutuhanmu.
-                </h2>
+                    Promo Saat Ini
+                  </span>
 
-                <div className="mt-6 space-y-3">
-                  {mainServices.map(
-                    ({
-                      service,
-                      icon: Icon,
-                    }) => {
-                      const discount =
-                        getDiscountPercentage(
-                          service.normalPrice,
-                          service.promoPrice,
-                        );
+                  <span className="rounded-full bg-white/10 px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.08em] text-slate-300">
+                    Kuota Terbatas
+                  </span>
+                </div>
 
-                      return (
-                        <Link
-                          key={
-                            service.id
-                          }
-                          href={
-                            service.href
-                          }
-                          className="group/item flex items-center gap-4 rounded-2xl border border-slate-200 p-4 transition duration-300 hover:-translate-y-0.5 hover:border-teal-200 hover:bg-teal-50"
-                        >
-                          <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-slate-100 text-teal-700 transition duration-300 group-hover/item:rotate-3 group-hover/item:scale-110 group-hover/item:bg-white">
-                            <Icon className="h-5 w-5" />
-                          </div>
+                <div className="p-5 sm:p-6">
+                  <p className="text-xs font-black uppercase tracking-[0.12em] text-teal-700">
+                    Pilih Layanan
+                  </p>
 
-                          <div className="min-w-0 flex-1">
-                            <div className="flex flex-wrap items-center gap-2">
-                              <p className="font-black text-slate-950">
-                                {
-                                  service.homeTitle
-                                }
-                              </p>
+                  <h2 className="mt-2 text-2xl font-black tracking-[-0.035em] text-slate-950">
+                    Mulai dari kebutuhanmu.
+                  </h2>
 
-                              {discount >
-                                0 && (
-                                <span className="rounded-full bg-rose-50 px-2 py-0.5 text-[10px] font-black text-rose-700">
-                                  −
+                  <p className="mt-2 text-sm leading-6 text-slate-500">
+                    Harga promo langsung
+                    terlihat dan setiap
+                    layanan dapat
+                    dikonsultasikan
+                    sebelum mengambil
+                    paket.
+                  </p>
+
+                  <div className="mt-5 space-y-3">
+                    {mainServices.map(
+                      ({
+                        service,
+                        icon: Icon,
+                      }) => {
+                        const discount =
+                          getDiscountPercentage(
+                            service.normalPrice,
+                            service.promoPrice,
+                          );
+
+                        const serviceWhatsapp =
+                          createWhatsAppHref(
+                            `Halo Admin Solusi Kuliah UT, saya tertarik dengan ${service.name} harga promo ${formatPrice(service.promoPrice)} dan ingin konsultasi.`,
+                          );
+
+                        return (
+                          <a
+                            key={
+                              service.id
+                            }
+                            href={
+                              serviceWhatsapp
+                            }
+                            target="_blank"
+                            rel="noreferrer"
+                            className="group/item flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4 transition duration-300 hover:-translate-y-0.5 hover:border-teal-200 hover:bg-teal-50 hover:shadow-md"
+                          >
+                            <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-teal-50 text-teal-700 transition duration-300 group-hover/item:rotate-3 group-hover/item:scale-110 group-hover/item:bg-white">
+                              <Icon className="h-5 w-5" />
+                            </div>
+
+                            <div className="min-w-0 flex-1">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <p className="font-black text-slate-950">
                                   {
-                                    discount
+                                    service.homeTitle
                                   }
-                                  %
+                                </p>
+
+                                {discount >
+                                  0 && (
+                                  <span className="rounded-full bg-rose-50 px-2 py-0.5 text-[10px] font-black text-rose-700">
+                                    −
+                                    {
+                                      discount
+                                    }
+                                    %
+                                  </span>
+                                )}
+                              </div>
+
+                              <div className="mt-1 flex flex-wrap items-center gap-2">
+                                <span className="text-xs font-bold text-slate-400 line-through">
+                                  {formatPrice(
+                                    service.normalPrice,
+                                  )}
                                 </span>
-                              )}
+
+                                <span className="text-sm font-black text-teal-700">
+                                  {formatPrice(
+                                    service.promoPrice,
+                                  )}
+                                </span>
+                              </div>
                             </div>
 
-                            <div className="mt-1 flex flex-wrap items-center gap-2">
-                              <span className="text-xs font-bold text-slate-400 line-through">
-                                {formatPrice(
-                                  service.normalPrice,
-                                )}
-                              </span>
+                            <ArrowRight className="h-5 w-5 shrink-0 text-slate-300 transition duration-300 group-hover/item:translate-x-1 group-hover/item:text-teal-700" />
+                          </a>
+                        );
+                      },
+                    )}
+                  </div>
 
-                              <span className="text-sm font-black text-teal-700">
-                                {formatPrice(
-                                  service.promoPrice,
-                                )}
-                              </span>
-                            </div>
-                          </div>
+                  <a
+                    href={
+                      whatsappHref
+                    }
+                    target="_blank"
+                    rel="noreferrer"
+                    className="group mt-5 inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-xl bg-slate-950 px-5 py-3.5 font-black text-white transition duration-300 hover:bg-teal-700"
+                  >
+                    <MessageCircle className="h-5 w-5" />
 
-                          <ArrowRight className="h-5 w-5 shrink-0 text-slate-300 transition duration-300 group-hover/item:translate-x-1 group-hover/item:text-teal-700" />
-                        </Link>
-                      );
-                    },
-                  )}
+                    Tanya Paket yang Cocok
+
+                    <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                  </a>
                 </div>
               </div>
             </div>
@@ -430,25 +626,70 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* ================================================= */}
+      {/* STATS */}
+      {/* ================================================= */}
+
+      <section className="border-b border-slate-200 bg-white">
+        <div className="mx-auto max-w-7xl px-4 py-7 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            {siteConfig.stats.map(
+              (
+                stat,
+                index,
+              ) => (
+                <Reveal
+                  key={
+                    stat.label
+                  }
+                  delay={
+                    index * 60
+                  }
+                >
+                  <div className="group h-full rounded-2xl border border-slate-200 bg-slate-50 p-4 text-center transition duration-300 hover:-translate-y-1 hover:border-teal-200 hover:bg-white hover:shadow-md sm:p-5">
+                    <p className="text-2xl font-black tracking-[-0.04em] text-slate-950 sm:text-3xl">
+                      {
+                        stat.value
+                      }
+                    </p>
+
+                    <p className="mt-1 text-xs font-bold leading-5 text-slate-500 sm:text-sm">
+                      {
+                        stat.label
+                      }
+                    </p>
+                  </div>
+                </Reveal>
+              ),
+            )}
+          </div>
+        </div>
+      </section>
+
+      {/* ================================================= */}
       {/* SERVICES */}
+      {/* ================================================= */}
+
       <section
         id="layanan"
-        className="scroll-mt-24 bg-slate-50"
+        className="scroll-mt-28 bg-slate-50"
       >
         <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
           <Reveal>
             <div className="mx-auto max-w-3xl text-center">
               <p className="text-xs font-black uppercase tracking-[0.14em] text-teal-700">
-                Layanan & Harga
+                Paket & Harga
               </p>
 
-              <h2 className="mt-3 text-3xl font-black tracking-[-0.045em] text-slate-950 sm:text-4xl">
+              <h2 className="mt-3 text-3xl font-black tracking-[-0.045em] text-slate-950 sm:text-4xl lg:text-5xl">
                 Pilih sesuai kebutuhanmu.
               </h2>
 
-              <p className="mt-4 leading-7 text-slate-600">
-                Harga dan detail layanan diambil langsung
-                dari katalog utama agar selalu konsisten.
+              <p className="mx-auto mt-4 max-w-2xl leading-7 text-slate-600">
+                Harga dan cakupan
+                layanan mengambil
+                data langsung dari
+                katalog utama.
               </p>
             </div>
           </Reveal>
@@ -459,6 +700,7 @@ export default function HomePage() {
                 {
                   service,
                   icon: Icon,
+                  accent,
                 },
                 index,
               ) => {
@@ -466,6 +708,15 @@ export default function HomePage() {
                   getDiscountPercentage(
                     service.normalPrice,
                     service.promoPrice,
+                  );
+
+                const saving =
+                  service.normalPrice -
+                  service.promoPrice;
+
+                const serviceWhatsapp =
+                  createWhatsAppHref(
+                    `Halo Admin Solusi Kuliah UT, saya ingin konsultasi ${service.name} harga promo ${formatPrice(service.promoPrice)}.`,
                   );
 
                 return (
@@ -477,8 +728,24 @@ export default function HomePage() {
                       index * 100
                     }
                   >
-                    <article className="group flex h-full flex-col overflow-hidden rounded-[1.75rem] border border-slate-200 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:border-teal-200 hover:shadow-xl">
-                      <div className="flex min-h-11 items-center justify-between gap-3 bg-slate-950 px-5 py-3">
+                    <article
+                      className={[
+                        "group relative flex h-full flex-col overflow-hidden rounded-[1.8rem] bg-white shadow-sm transition duration-300 hover:-translate-y-1.5 hover:shadow-xl",
+
+                        accent.popular
+                          ? "border-2 border-teal-500"
+                          : "border border-slate-200 hover:border-teal-200",
+                      ].join(
+                        " ",
+                      )}
+                    >
+                      {accent.popular && (
+                        <div className="absolute right-4 top-14 z-10 rounded-full bg-amber-300 px-3 py-1 text-[10px] font-black uppercase tracking-[0.08em] text-amber-950 shadow-sm">
+                          Favorit
+                        </div>
+                      )}
+
+                      <div className="flex min-h-12 items-center justify-between gap-3 bg-slate-950 px-5 py-3">
                         <span className="text-xs font-black uppercase tracking-[0.1em] text-teal-300">
                           Promo{" "}
                           {
@@ -489,7 +756,7 @@ export default function HomePage() {
 
                         <span className="text-right text-[11px] font-bold text-slate-400">
                           {
-                            service.homeSubtitle
+                            accent.label
                           }
                         </span>
                       </div>
@@ -505,11 +772,19 @@ export default function HomePage() {
                           }
                         </h3>
 
+                        <p className="mt-1 text-xs font-black uppercase tracking-[0.08em] text-teal-700">
+                          {
+                            service.homeSubtitle
+                          }
+                        </p>
+
                         <p className="mt-3 text-sm leading-6 text-slate-600">
                           {
                             service.homeDescription
                           }
                         </p>
+
+                        {/* PRICE */}
 
                         <div className="mt-5 rounded-2xl bg-slate-50 p-4">
                           <p className="text-xs font-bold text-slate-400 line-through">
@@ -518,20 +793,24 @@ export default function HomePage() {
                             )}
                           </p>
 
-                          <p className="mt-1 text-3xl font-black tracking-[-0.04em] text-slate-950">
+                          <p className="mt-1 text-3xl font-black tracking-[-0.045em] text-slate-950 sm:text-4xl">
                             {formatPrice(
                               service.promoPrice,
                             )}
                           </p>
 
-                          <p className="mt-1 text-xs font-black text-teal-700">
-                            Hemat{" "}
-                            {formatPrice(
-                              service.normalPrice -
-                                service.promoPrice,
-                            )}
-                          </p>
+                          {saving >
+                            0 && (
+                            <p className="mt-1.5 text-xs font-black text-teal-700">
+                              Hemat{" "}
+                              {formatPrice(
+                                saving,
+                              )}
+                            </p>
+                          )}
                         </div>
+
+                        {/* FEATURES */}
 
                         <div className="mt-5 space-y-2.5">
                           {service.homeHighlights.map(
@@ -558,29 +837,358 @@ export default function HomePage() {
                           )}
                         </div>
 
-                        <div className="mt-5 rounded-xl border border-amber-100 bg-amber-50 px-3.5 py-3">
-                          <p className="text-xs leading-5 text-amber-900/80">
-                            {
-                              service.note
-                            }
-                          </p>
-                        </div>
-
                         <div className="mt-auto pt-6">
-                          <Link
+                          <a
                             href={
-                              service.href
+                              serviceWhatsapp
                             }
-                            className="group/button inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-slate-950 px-5 py-3 text-center font-black text-white transition duration-300 hover:bg-teal-700"
+                            target="_blank"
+                            rel="noreferrer"
+                            className={[
+                              "group/button inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-xl px-5 py-3.5 text-center font-black transition duration-300",
+
+                              accent.popular
+                                ? "bg-emerald-500 text-slate-950 hover:bg-emerald-400"
+                                : "bg-slate-950 text-white hover:bg-teal-700",
+                            ].join(
+                              " ",
+                            )}
                           >
-                            {
-                              service.ctaLabel
-                            }
+                            <MessageCircle className="h-5 w-5" />
+
+                            Pilih Paket Ini
 
                             <ArrowRight className="h-4 w-4 transition-transform group-hover/button:translate-x-1" />
-                          </Link>
+                          </a>
                         </div>
                       </div>
+                    </article>
+                  </Reveal>
+                );
+              },
+            )}
+          </div>
+
+          {/* CONSULT HELP */}
+
+          <Reveal delay={220}>
+            <div className="mx-auto mt-8 max-w-2xl rounded-2xl border border-teal-100 bg-teal-50 p-5 text-center">
+              <p className="font-black text-slate-950">
+                Belum tahu paket yang cocok?
+              </p>
+
+              <p className="mt-2 text-sm leading-6 text-slate-600">
+                Kirim kebutuhanmu terlebih
+                dahulu. Admin akan membantu
+                mengecek layanan yang paling
+                sesuai.
+              </p>
+
+              <a
+                href={
+                  whatsappHref
+                }
+                target="_blank"
+                rel="noreferrer"
+                className="mt-4 inline-flex items-center gap-2 text-sm font-black text-teal-700 transition hover:text-teal-900"
+              >
+                Tanya Admin
+
+                <ArrowRight className="h-4 w-4" />
+              </a>
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* ================================================= */}
+      {/* PROOF / TESTIMONIAL */}
+      {/* ================================================= */}
+
+      <section
+        id="bukti-hasil"
+        className="scroll-mt-28 bg-white"
+      >
+        <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
+          <Reveal>
+            <div className="mx-auto max-w-3xl text-center">
+              <div className="inline-flex items-center gap-2 rounded-full bg-violet-50 px-3.5 py-2 text-xs font-black uppercase tracking-[0.12em] text-violet-700">
+                <FileCheck2 className="h-4 w-4" />
+
+                Testimoni & Bukti Hasil
+              </div>
+
+              <h2 className="mt-5 text-3xl font-black tracking-[-0.045em] text-slate-950 sm:text-4xl lg:text-5xl">
+                Lihat bukti sebelum
+                <span className="text-teal-700">
+                  {" "}
+                  memilih layanan.
+                </span>
+              </h2>
+
+              <p className="mx-auto mt-4 max-w-2xl leading-7 text-slate-600">
+                Chat pelanggan ditampilkan
+                paling awal. Kamu juga bisa
+                melihat hasil KARIL dan
+                Metode Penelitian melalui
+                tab yang tersedia.
+              </p>
+            </div>
+          </Reveal>
+
+          {/* PROOF GALLERY */}
+
+          <Reveal
+            delay={120}
+            className="mt-10"
+          >
+            <div className="overflow-hidden rounded-[2rem] border border-slate-200 bg-slate-50 p-3 shadow-sm sm:p-5">
+              <ProofGallery
+                karilResults={
+                  karilResults
+                }
+                metopenResults={
+                  metopenResults
+                }
+                chatTestimonials={
+                  chatTestimonials
+                }
+                initialTab="chat"
+              />
+            </div>
+          </Reveal>
+
+          {/* PROOF COUNTS */}
+
+          <Reveal delay={180}>
+            <div className="mt-8 grid gap-4 md:grid-cols-3">
+              {/* CHAT */}
+
+              <div className="group rounded-2xl border border-emerald-100 bg-emerald-50 p-5 transition duration-300 hover:-translate-y-1 hover:shadow-lg">
+                <div className="flex items-center gap-3">
+                  <div className="grid h-11 w-11 place-items-center rounded-xl bg-white text-emerald-700 shadow-sm">
+                    <MessageCircle className="h-5 w-5" />
+                  </div>
+
+                  <div>
+                    <p className="font-black text-slate-950">
+                      Chat Customer
+                    </p>
+
+                    <p className="mt-1 text-xs font-black text-emerald-700">
+                      {
+                        chatTestimonials.length
+                      }{" "}
+                      screenshot tersedia
+                    </p>
+                  </div>
+                </div>
+
+                <p className="mt-4 text-sm leading-6 text-slate-600">
+                  Screenshot chat
+                  customer terbaru
+                  otomatis ditampilkan
+                  lebih dahulu.
+                </p>
+              </div>
+
+              {/* KARIL */}
+
+              <div className="group rounded-2xl border border-slate-200 bg-slate-50 p-5 transition duration-300 hover:-translate-y-1 hover:border-teal-200 hover:bg-white hover:shadow-lg">
+                <div className="flex items-center gap-3">
+                  <div className="grid h-11 w-11 place-items-center rounded-xl bg-teal-50 text-teal-700">
+                    <FileText className="h-5 w-5" />
+                  </div>
+
+                  <div>
+                    <p className="font-black text-slate-950">
+                      Hasil KARIL
+                    </p>
+
+                    <p className="mt-1 text-xs font-black text-teal-700">
+                      {
+                        karilResults.length
+                      }{" "}
+                      bukti tersedia
+                    </p>
+                  </div>
+                </div>
+
+                <p className="mt-4 text-sm leading-6 text-slate-600">
+                  Status hasil, file,
+                  similarity, dan AI Score
+                  berdasarkan data yang
+                  tersedia.
+                </p>
+              </div>
+
+              {/* METOPEN */}
+
+              <div className="group rounded-2xl border border-slate-200 bg-slate-50 p-5 transition duration-300 hover:-translate-y-1 hover:border-violet-200 hover:bg-white hover:shadow-lg">
+                <div className="flex items-center gap-3">
+                  <div className="grid h-11 w-11 place-items-center rounded-xl bg-violet-50 text-violet-700">
+                    <BookOpenText className="h-5 w-5" />
+                  </div>
+
+                  <div>
+                    <p className="font-black text-slate-950">
+                      Hasil Metopen
+                    </p>
+
+                    <p className="mt-1 text-xs font-black text-violet-700">
+                      {
+                        metopenResults.length
+                      }{" "}
+                      bukti tersedia
+                    </p>
+                  </div>
+                </div>
+
+                <p className="mt-4 text-sm leading-6 text-slate-600">
+                  Status file dan hasil
+                  pemeriksaan Metode
+                  Penelitian yang tersedia.
+                </p>
+              </div>
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* ================================================= */}
+      {/* GRADE TESTIMONIALS */}
+      {/* ================================================= */}
+
+      <section
+        id="bukti-nilai"
+        className="scroll-mt-28 bg-slate-50"
+      >
+        <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
+          <Reveal>
+            <div className="mx-auto max-w-3xl text-center">
+              <div className="inline-flex items-center gap-2 rounded-full bg-teal-50 px-3.5 py-2 text-xs font-black uppercase tracking-[0.12em] text-teal-700">
+                <GraduationCap className="h-4 w-4" />
+
+                Bukti Nilai Tuton
+              </div>
+
+              <h2 className="mt-5 text-3xl font-black tracking-[-0.045em] text-slate-950 sm:text-4xl lg:text-5xl">
+                Hasil dari berbagai
+                <span className="text-teal-700">
+                  {" "}
+                  program studi.
+                </span>
+              </h2>
+
+              <p className="mx-auto mt-4 max-w-2xl leading-7 text-slate-600">
+                Cari berdasarkan mata
+                kuliah, program studi,
+                semester, atau periode
+                untuk melihat seluruh
+                data nilai yang tersedia.
+              </p>
+            </div>
+          </Reveal>
+
+          <Reveal
+            delay={120}
+            className="mt-10"
+          >
+            <GradeTestimonials />
+          </Reveal>
+
+          <Reveal delay={180}>
+            <div className="mt-7 flex flex-wrap justify-center gap-x-6 gap-y-3 text-sm font-bold text-slate-500">
+              <span className="inline-flex items-center gap-2">
+                <CheckCircle2 className="h-4 w-4 text-teal-600" />
+
+                Cari mata kuliah
+              </span>
+
+              <span className="inline-flex items-center gap-2">
+                <CheckCircle2 className="h-4 w-4 text-teal-600" />
+
+                Filter program studi
+              </span>
+
+              <span className="inline-flex items-center gap-2">
+                <CheckCircle2 className="h-4 w-4 text-teal-600" />
+
+                Filter semester
+              </span>
+
+              <span className="inline-flex items-center gap-2">
+                <CheckCircle2 className="h-4 w-4 text-teal-600" />
+
+                Filter periode
+              </span>
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* ================================================= */}
+      {/* ADVANTAGES */}
+      {/* ================================================= */}
+
+      <section
+        id="keunggulan"
+        className="scroll-mt-28 bg-white"
+      >
+        <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
+          <Reveal>
+            <div className="mx-auto max-w-3xl text-center">
+              <p className="text-xs font-black uppercase tracking-[0.14em] text-teal-700">
+                Kenapa Memilih Kami?
+              </p>
+
+              <h2 className="mt-3 text-3xl font-black tracking-[-0.04em] text-slate-950 sm:text-4xl lg:text-5xl">
+                Proses jelas sejak awal.
+              </h2>
+
+              <p className="mx-auto mt-4 max-w-2xl leading-7 text-slate-600">
+                Informasi layanan,
+                harga, proses, dan bukti
+                hasil dapat dilihat
+                sebelum mengambil paket.
+              </p>
+            </div>
+          </Reveal>
+
+          <div className="mt-9 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {advantages.map(
+              (
+                item,
+                index,
+              ) => {
+                const Icon =
+                  item.icon;
+
+                return (
+                  <Reveal
+                    key={
+                      item.title
+                    }
+                    delay={
+                      index * 70
+                    }
+                  >
+                    <article className="group h-full rounded-[1.5rem] border border-slate-200 bg-slate-50 p-5 transition duration-300 hover:-translate-y-1 hover:border-teal-200 hover:bg-white hover:shadow-lg">
+                      <div className="grid h-11 w-11 place-items-center rounded-xl bg-white text-teal-700 shadow-sm transition duration-300 group-hover:rotate-3 group-hover:scale-110">
+                        <Icon className="h-5 w-5" />
+                      </div>
+
+                      <h3 className="mt-4 text-lg font-black text-slate-950">
+                        {
+                          item.title
+                        }
+                      </h3>
+
+                      <p className="mt-2 text-sm leading-6 text-slate-600">
+                        {
+                          item.description
+                        }
+                      </p>
                     </article>
                   </Reveal>
                 );
@@ -590,96 +1198,81 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ADVANTAGES */}
-      <section className="bg-white">
-        <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
-          <div className="grid gap-10 lg:grid-cols-[.75fr_1.25fr] lg:items-center">
-            <Reveal>
-              <div>
-                <p className="text-xs font-black uppercase tracking-[0.14em] text-teal-700">
-                  Kenapa memilih kami
-                </p>
+      {/* ================================================= */}
+      {/* MID CTA */}
+      {/* ================================================= */}
 
-                <h2 className="mt-3 text-3xl font-black tracking-[-0.04em] text-slate-950">
-                  Proses jelas sejak awal.
-                </h2>
+      <section className="bg-white px-4 pb-14 sm:px-6 sm:pb-20">
+        <Reveal>
+          <div className="mx-auto max-w-6xl overflow-hidden rounded-[2rem] border border-teal-100 bg-gradient-to-br from-teal-50 to-white p-6 shadow-sm sm:p-8 lg:flex lg:items-center lg:justify-between lg:gap-10">
+            <div className="max-w-2xl">
+              <div className="inline-flex items-center gap-2 text-xs font-black uppercase tracking-[0.12em] text-teal-700">
+                <BadgeCheck className="h-4 w-4" />
 
-                <p className="mt-4 max-w-lg leading-7 text-slate-600">
-                  Kebutuhan, harga, jadwal, cakupan penyusunan,
-                  serta ketentuan revisi dikonfirmasi sebelum
-                  layanan dimulai.
-                </p>
+                Konsultasi Sebelum Pesan
               </div>
-            </Reveal>
 
-            <div className="grid gap-4 sm:grid-cols-2">
-              {advantages.map(
-                (
-                  item,
-                  index,
-                ) => {
-                  const Icon =
-                    item.icon;
+              <h2 className="mt-3 text-2xl font-black tracking-[-0.035em] text-slate-950 sm:text-3xl">
+                Belum yakin memilih
+                layanan yang mana?
+              </h2>
 
-                  return (
-                    <Reveal
-                      key={
-                        item.title
-                      }
-                      delay={
-                        index * 70
-                      }
-                    >
-                      <article className="group h-full rounded-2xl border border-slate-200 bg-slate-50 p-5 transition duration-300 hover:-translate-y-1 hover:border-teal-200 hover:bg-white hover:shadow-lg">
-                        <div className="grid h-10 w-10 place-items-center rounded-xl bg-white text-teal-700 shadow-sm transition duration-300 group-hover:rotate-3 group-hover:scale-110">
-                          <Icon className="h-5 w-5" />
-                        </div>
-
-                        <h3 className="mt-4 font-black text-slate-950">
-                          {
-                            item.title
-                          }
-                        </h3>
-
-                        <p className="mt-2 text-sm leading-6 text-slate-600">
-                          {
-                            item.description
-                          }
-                        </p>
-                      </article>
-                    </Reveal>
-                  );
-                },
-              )}
+              <p className="mt-3 text-sm leading-7 text-slate-600">
+                Kirim kebutuhanmu.
+                Tidak harus langsung
+                mengambil paket.
+              </p>
             </div>
+
+            <a
+              href={
+                whatsappHref
+              }
+              target="_blank"
+              rel="noreferrer"
+              className="group mt-6 inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-xl bg-slate-950 px-6 py-3.5 font-black text-white transition duration-300 hover:-translate-y-1 hover:bg-teal-700 lg:mt-0 lg:w-auto"
+            >
+              <MessageCircle className="h-5 w-5" />
+
+              Konsultasi Gratis
+
+              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+            </a>
           </div>
-        </div>
+        </Reveal>
       </section>
 
-      {/* PROCESS */}
-      <section className="relative overflow-hidden bg-slate-950">
+      {/* ================================================= */}
+      {/* ORDER */}
+      {/* ================================================= */}
+
+      <section
+        id="cara-order"
+        className="relative scroll-mt-28 overflow-hidden bg-slate-950"
+      >
         <div className="pointer-events-none absolute -left-40 bottom-0 h-80 w-80 rounded-full bg-teal-500/10 blur-[100px]" />
 
         <div className="relative mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
           <Reveal>
             <div className="max-w-2xl">
               <p className="text-xs font-black uppercase tracking-[0.14em] text-teal-300">
-                Cara Memulai
+                Cara Order
               </p>
 
               <h2 className="mt-3 text-3xl font-black tracking-[-0.04em] text-white sm:text-4xl">
-                Mulai dari WhatsApp.
+                Mulai cukup lewat WhatsApp.
               </h2>
 
               <p className="mt-4 leading-7 text-slate-300">
-                Kirim detail kebutuhan dan admin akan
-                memeriksanya sebelum layanan dikonfirmasi.
+                Empat langkah sederhana
+                sebelum layanan mulai
+                diproses.
               </p>
             </div>
           </Reveal>
 
           <div className="mt-9 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-            {steps.map(
+            {orderSteps.map(
               (
                 step,
                 index,
@@ -723,7 +1316,7 @@ export default function HomePage() {
               }
               target="_blank"
               rel="noreferrer"
-              className="group mt-8 inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl bg-emerald-500 px-6 py-3.5 font-black text-slate-950 transition duration-300 hover:-translate-y-1 hover:bg-emerald-400 sm:w-auto"
+              className="group mt-8 inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl bg-emerald-500 px-6 py-3.5 font-black text-slate-950 shadow-lg transition duration-300 hover:-translate-y-1 hover:bg-emerald-400 sm:w-auto"
             >
               <MessageCircle className="h-5 w-5 transition-transform group-hover:scale-110" />
 
@@ -735,58 +1328,29 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* STATS */}
-      <section className="bg-slate-50">
-        <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            {siteConfig.stats.map(
-              (
-                stat,
-                index,
-              ) => (
-                <Reveal
-                  key={
-                    stat.label
-                  }
-                  delay={
-                    index * 70
-                  }
-                >
-                  <div className="group h-full rounded-2xl border border-slate-200 bg-white p-4 text-center transition duration-300 hover:-translate-y-1 hover:border-teal-200 hover:shadow-lg sm:p-5">
-                    <p className="text-2xl font-black tracking-[-0.04em] text-slate-950 sm:text-3xl">
-                      {
-                        stat.value
-                      }
-                    </p>
-
-                    <p className="mt-2 text-xs font-bold leading-5 text-slate-500 sm:text-sm">
-                      {
-                        stat.label
-                      }
-                    </p>
-                  </div>
-                </Reveal>
-              ),
-            )}
-          </div>
-        </div>
-      </section>
-
+      {/* ================================================= */}
       {/* FAQ */}
-      <section className="bg-white">
+      {/* ================================================= */}
+
+      <section
+        id="faq"
+        className="scroll-mt-28 bg-white"
+      >
         <div className="mx-auto max-w-5xl px-4 py-14 sm:px-6 sm:py-20">
           <Reveal>
-            <div className="text-center">
+            <div className="mx-auto max-w-2xl text-center">
               <div className="mx-auto grid h-11 w-11 place-items-center rounded-2xl bg-teal-50 text-teal-700">
                 <HelpCircle className="h-5 w-5" />
               </div>
 
-              <h2 className="mt-5 text-3xl font-black tracking-[-0.04em] text-slate-950">
-                Pertanyaan yang sering ditanyakan
+              <h2 className="mt-5 text-3xl font-black tracking-[-0.04em] text-slate-950 sm:text-4xl">
+                Pertanyaan yang sering
+                ditanyakan
               </h2>
 
-              <p className="mt-3 text-sm leading-6 text-slate-600">
-                Informasi penting sebelum memilih layanan.
+              <p className="mt-3 leading-7 text-slate-600">
+                Informasi penting
+                sebelum memilih layanan.
               </p>
             </div>
           </Reveal>
@@ -802,7 +1366,7 @@ export default function HomePage() {
                     faq.question
                   }
                   delay={
-                    index * 70
+                    index * 55
                   }
                 >
                   <details className="group rounded-2xl border border-slate-200 bg-slate-50 p-5 transition duration-300 open:border-teal-200 open:bg-white open:shadow-sm">
@@ -831,24 +1395,34 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* CTA */}
-      <section className="bg-white px-4 pb-14 sm:px-6 sm:pb-20">
+      {/* ================================================= */}
+      {/* FINAL CTA */}
+      {/* ================================================= */}
+
+      <section className="bg-white px-4 pb-16 sm:px-6 sm:pb-20">
         <Reveal>
-          <div className="group relative mx-auto max-w-7xl overflow-hidden rounded-[2rem] bg-gradient-to-br from-teal-700 to-slate-950 px-6 py-10 sm:px-10 lg:flex lg:items-center lg:justify-between lg:gap-10">
-            <div className="pointer-events-none absolute -right-20 -top-20 h-60 w-60 rounded-full bg-teal-300/10 blur-3xl transition duration-700 group-hover:scale-125" />
+          <div className="group relative mx-auto max-w-7xl overflow-hidden rounded-[2rem] bg-gradient-to-br from-teal-700 via-teal-800 to-slate-950 px-6 py-10 shadow-2xl sm:px-10 sm:py-12 lg:flex lg:items-center lg:justify-between lg:gap-12">
+            <div className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-teal-300/10 blur-3xl transition duration-700 group-hover:scale-125" />
 
             <div className="relative max-w-2xl">
-              <p className="text-xs font-black uppercase tracking-[0.14em] text-teal-200">
-                Promo Layanan
-              </p>
+              <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/10 px-3 py-1.5 text-[11px] font-black uppercase tracking-[0.1em] text-teal-100">
+                <Sparkles className="h-4 w-4" />
 
-              <h2 className="mt-3 text-3xl font-black tracking-[-0.04em] text-white sm:text-4xl">
-                Butuh bantuan menyusun Tuton, KARIL, atau Metopen?
+                Konsultasi Gratis
+              </div>
+
+              <h2 className="mt-4 text-3xl font-black tracking-[-0.045em] text-white sm:text-4xl lg:text-5xl">
+                Sudah lihat paket,
+                testimoni, dan bukti
+                hasilnya?
               </h2>
 
-              <p className="mt-4 leading-7 text-teal-50/80">
-                Kirim mata kuliah, instruksi, tahap pengerjaan,
-                bahan yang tersedia, dan deadline.
+              <p className="mt-4 max-w-xl leading-7 text-teal-50/80">
+                Kirim program studi,
+                mata kuliah, kebutuhan,
+                dan deadline untuk
+                dicek sebelum memilih
+                layanan.
               </p>
 
               <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm font-bold text-teal-50">
@@ -867,27 +1441,34 @@ export default function HomePage() {
                 </span>
 
                 <span className="inline-flex items-center gap-2">
-                  <FileCheck2 className="h-4 w-4" />
+                  <BadgeCheck className="h-4 w-4" />
 
-                  Kebutuhan dicek dahulu
+                  Cek kebutuhan dahulu
                 </span>
               </div>
             </div>
 
-            <a
-              href={
-                whatsappHref
-              }
-              target="_blank"
-              rel="noreferrer"
-              className="relative mt-8 inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl bg-white px-6 py-3.5 font-black text-slate-950 shadow-lg transition duration-300 hover:-translate-y-1 hover:bg-teal-50 hover:shadow-xl lg:mt-0 lg:w-auto"
-            >
-              <MessageCircle className="h-5 w-5" />
+            <div className="relative mt-8 shrink-0 lg:mt-0">
+              <a
+                href={
+                  whatsappHref
+                }
+                target="_blank"
+                rel="noreferrer"
+                className="group/button inline-flex min-h-16 w-full items-center justify-center gap-3 rounded-2xl bg-white px-7 py-4 text-lg font-black text-slate-950 shadow-xl transition duration-300 hover:-translate-y-1 hover:bg-teal-50 hover:shadow-2xl lg:w-auto"
+              >
+                <MessageCircle className="h-6 w-6 text-emerald-600" />
 
-              Chat WhatsApp
+                Chat WhatsApp
 
-              <ArrowRight className="h-4 w-4" />
-            </a>
+                <ArrowRight className="h-5 w-5 transition-transform group-hover/button:translate-x-1" />
+              </a>
+
+              <p className="mt-3 text-center text-[11px] font-semibold text-teal-100/60">
+                Klik untuk konsultasi
+                langsung
+              </p>
+            </div>
           </div>
         </Reveal>
       </section>

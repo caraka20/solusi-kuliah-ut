@@ -9,26 +9,47 @@ import {
   type UIEvent,
 } from "react";
 
-import { GradeTranscriptCard } from "@/components/grade-transcript-card";
-import type { GradeTestimonial } from "@/lib/grade-testimonials";
+import {
+  GradeTranscriptCard,
+} from "@/components/grade-transcript-card";
+
+import type {
+  GradeTestimonial,
+} from "@/lib/grade-testimonials";
 
 const filterClass =
   "min-w-0 w-full rounded-2xl border border-slate-200 bg-white px-4 py-3.5 text-sm font-bold text-slate-700 outline-none transition focus:border-teal-600 focus:ring-4 focus:ring-teal-100";
 
 type GradeTestimonialsClientProps = {
   compact?: boolean;
-  testimonials: GradeTestimonial[];
-  programs: readonly string[];
-  periods: readonly string[];
+
+  testimonials:
+    GradeTestimonial[];
+
+  programs:
+    readonly string[];
 };
 
 function normalizeText(
-  value: string | number | null | undefined,
-): string {
-  return String(value ?? "")
-    .toLocaleLowerCase("id-ID")
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
+  value:
+    | string
+    | number
+    | null
+    | undefined,
+) {
+  return String(
+    value ?? "",
+  )
+    .toLocaleLowerCase(
+      "id-ID",
+    )
+    .normalize(
+      "NFD",
+    )
+    .replace(
+      /[\u0300-\u036f]/g,
+      "",
+    )
     .trim();
 }
 
@@ -114,186 +135,315 @@ export function GradeTestimonialsClient({
   compact = false,
   testimonials,
   programs,
-  periods,
 }: GradeTestimonialsClientProps) {
-  const sliderRef = useRef<HTMLDivElement>(null);
+  const sliderRef =
+    useRef<HTMLDivElement>(
+      null,
+    );
 
-  const [program, setProgram] = useState("");
-  const [semester, setSemester] = useState("");
-  const [period, setPeriod] = useState("");
-  const [courseQuery, setCourseQuery] = useState("");
-  const [activeIndex, setActiveIndex] = useState(0);
-
-  const filtered = useMemo(() => {
-    const normalizedCourseQuery = normalizeText(courseQuery);
-
-    return testimonials.filter((item) => {
-      const matchesProgram =
-        !program || item.program === program;
-
-      const matchesSemester =
-        !semester ||
-        String(item.semester) === semester;
-
-      const matchesPeriod =
-        !period || item.period === period;
-
-      const matchesCourse =
-        !normalizedCourseQuery ||
-        item.subjects.some((subject) => {
-          const searchableText = normalizeText(
-            `${subject.name} ${subject.code}`,
-          );
-
-          return searchableText.includes(
-            normalizedCourseQuery,
-          );
-        });
-
-      return (
-        matchesProgram &&
-        matchesSemester &&
-        matchesPeriod &&
-        matchesCourse
-      );
-    });
-  }, [
-    testimonials,
+  const [
     program,
+    setProgram,
+  ] =
+    useState("");
+
+  const [
     semester,
-    period,
+    setSemester,
+  ] =
+    useState("");
+
+  const [
     courseQuery,
-  ]);
+    setCourseQuery,
+  ] =
+    useState("");
 
-  const displayedTestimonials = compact
-    ? filtered.slice(0, 1)
-    : filtered;
+  const [
+    activeIndex,
+    setActiveIndex,
+  ] =
+    useState(0);
 
-  const totalSlides = displayedTestimonials.length;
+  const filtered =
+    useMemo(
+      () => {
+        const normalizedCourseQuery =
+          normalizeText(
+            courseQuery,
+          );
+
+        return testimonials.filter(
+          (
+            item,
+          ) => {
+            const matchesProgram =
+              !program ||
+              item.program ===
+                program;
+
+            const matchesSemester =
+              !semester ||
+              String(
+                item.semester,
+              ) ===
+                semester;
+
+            const matchesCourse =
+              !normalizedCourseQuery ||
+              item.subjects.some(
+                (
+                  subject,
+                ) => {
+                  const searchableText =
+                    normalizeText(
+                      `${subject.name} ${subject.code ?? ""}`,
+                    );
+
+                  return searchableText.includes(
+                    normalizedCourseQuery,
+                  );
+                },
+              );
+
+            return (
+              matchesProgram &&
+              matchesSemester &&
+              matchesCourse
+            );
+          },
+        );
+      },
+      [
+        testimonials,
+        program,
+        semester,
+        courseQuery,
+      ],
+    );
+
+  const displayedTestimonials =
+    compact
+      ? filtered.slice(
+          0,
+          1,
+        )
+      : filtered;
+
+  const totalSlides =
+    displayedTestimonials.length;
 
   const hasActiveFilters =
-    Boolean(program) ||
-    Boolean(semester) ||
-    Boolean(period) ||
-    Boolean(courseQuery.trim());
+    Boolean(
+      program,
+    ) ||
+    Boolean(
+      semester,
+    ) ||
+    Boolean(
+      courseQuery.trim(),
+    );
 
   useEffect(() => {
-    setActiveIndex(0);
+    setActiveIndex(
+      0,
+    );
 
-    const animationFrame = requestAnimationFrame(() => {
-      sliderRef.current?.scrollTo({
-        left: 0,
-        behavior: "auto",
-      });
-    });
+    const animationFrame =
+      requestAnimationFrame(
+        () => {
+          sliderRef.current?.scrollTo(
+            {
+              left: 0,
+
+              behavior:
+                "auto",
+            },
+          );
+        },
+      );
 
     return () => {
-      cancelAnimationFrame(animationFrame);
+      cancelAnimationFrame(
+        animationFrame,
+      );
     };
   }, [
     program,
     semester,
-    period,
     courseQuery,
     compact,
   ]);
 
-  function scrollToSlide(index: number) {
-    const container = sliderRef.current;
+  function scrollToSlide(
+    index: number,
+  ) {
+    const container =
+      sliderRef.current;
 
-    if (!container || totalSlides === 0) {
+    if (
+      !container ||
+      totalSlides ===
+        0
+    ) {
       return;
     }
 
-    const targetIndex = Math.max(
-      0,
-      Math.min(index, totalSlides - 1),
+    const targetIndex =
+      Math.max(
+        0,
+
+        Math.min(
+          index,
+          totalSlides -
+            1,
+        ),
+      );
+
+    const targetSlide =
+      container.children[
+        targetIndex
+      ] as
+        | HTMLElement
+        | undefined;
+
+    if (
+      !targetSlide
+    ) {
+      return;
+    }
+
+    targetSlide.scrollIntoView(
+      {
+        behavior:
+          "smooth",
+
+        block:
+          "nearest",
+
+        inline:
+          "start",
+      },
     );
 
-    const targetSlide = container.children[
-      targetIndex
-    ] as HTMLElement | undefined;
-
-    if (!targetSlide) {
-      return;
-    }
-
-    targetSlide.scrollIntoView({
-      behavior: "smooth",
-      block: "nearest",
-      inline: "start",
-    });
-
-    setActiveIndex(targetIndex);
+    setActiveIndex(
+      targetIndex,
+    );
   }
 
   function handleSliderScroll(
-    event: UIEvent<HTMLDivElement>,
+    event:
+      UIEvent<HTMLDivElement>,
   ) {
-    const container = event.currentTarget;
+    const container =
+      event.currentTarget;
 
-    const slides = Array.from(
-      container.children,
-    ) as HTMLElement[];
+    const slides =
+      Array.from(
+        container.children,
+      ) as HTMLElement[];
 
-    if (slides.length === 0) {
+    if (
+      slides.length ===
+      0
+    ) {
       return;
     }
 
     const containerCenter =
       container.scrollLeft +
-      container.clientWidth / 2;
+      container.clientWidth /
+        2;
 
-    let closestIndex = 0;
+    let closestIndex =
+      0;
+
     let closestDistance =
       Number.POSITIVE_INFINITY;
 
-    slides.forEach((slide, index) => {
-      const slideCenter =
-        slide.offsetLeft + slide.offsetWidth / 2;
+    slides.forEach(
+      (
+        slide,
+        index,
+      ) => {
+        const slideCenter =
+          slide.offsetLeft +
+          slide.offsetWidth /
+            2;
 
-      const distance = Math.abs(
-        slideCenter - containerCenter,
+        const distance =
+          Math.abs(
+            slideCenter -
+              containerCenter,
+          );
+
+        if (
+          distance <
+          closestDistance
+        ) {
+          closestDistance =
+            distance;
+
+          closestIndex =
+            index;
+        }
+      },
+    );
+
+    if (
+      closestIndex !==
+      activeIndex
+    ) {
+      setActiveIndex(
+        closestIndex,
       );
-
-      if (distance < closestDistance) {
-        closestDistance = distance;
-        closestIndex = index;
-      }
-    });
-
-    if (closestIndex !== activeIndex) {
-      setActiveIndex(closestIndex);
     }
   }
 
   function handleSliderKeyDown(
-    event: KeyboardEvent<HTMLDivElement>,
+    event:
+      KeyboardEvent<HTMLDivElement>,
   ) {
-    if (event.key === "ArrowLeft") {
+    if (
+      event.key ===
+      "ArrowLeft"
+    ) {
       event.preventDefault();
-      scrollToSlide(activeIndex - 1);
+
+      scrollToSlide(
+        activeIndex -
+          1,
+      );
     }
 
-    if (event.key === "ArrowRight") {
+    if (
+      event.key ===
+      "ArrowRight"
+    ) {
       event.preventDefault();
-      scrollToSlide(activeIndex + 1);
+
+      scrollToSlide(
+        activeIndex +
+          1,
+      );
     }
   }
 
   function resetFilters() {
     setProgram("");
     setSemester("");
-    setPeriod("");
     setCourseQuery("");
-    setActiveIndex(0);
+    setActiveIndex(
+      0,
+    );
   }
 
   return (
     <div className="min-w-0 overflow-hidden">
       {!compact && (
         <div className="rounded-[1.75rem] border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
-          <div className="grid min-w-0 gap-3 md:grid-cols-2 xl:grid-cols-4">
+          <div className="grid min-w-0 gap-3 md:grid-cols-3">
+            {/* SEARCH */}
             <div className="relative min-w-0">
               <div className="pointer-events-none absolute inset-y-0 left-4 flex items-center text-slate-400">
                 <SearchIcon />
@@ -301,9 +451,16 @@ export function GradeTestimonialsClient({
 
               <input
                 type="search"
-                value={courseQuery}
-                onChange={(event) =>
-                  setCourseQuery(event.target.value)
+                value={
+                  courseQuery
+                }
+                onChange={(
+                  event,
+                ) =>
+                  setCourseQuery(
+                    event.target
+                      .value,
+                  )
                 }
                 placeholder="Cari mata kuliah..."
                 aria-label="Cari berdasarkan mata kuliah"
@@ -313,7 +470,11 @@ export function GradeTestimonialsClient({
               {courseQuery && (
                 <button
                   type="button"
-                  onClick={() => setCourseQuery("")}
+                  onClick={() =>
+                    setCourseQuery(
+                      "",
+                    )
+                  }
                   aria-label="Hapus pencarian mata kuliah"
                   className="absolute inset-y-0 right-3 my-auto grid h-8 w-8 place-items-center rounded-full text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
                 >
@@ -322,63 +483,96 @@ export function GradeTestimonialsClient({
               )}
             </div>
 
+            {/* PROGRAM STUDI */}
             <select
-              value={program}
-              onChange={(event) =>
-                setProgram(event.target.value)
+              value={
+                program
               }
-              className={filterClass}
+              onChange={(
+                event,
+              ) =>
+                setProgram(
+                  event.target
+                    .value,
+                )
+              }
+              className={
+                filterClass
+              }
               aria-label="Filter program studi"
             >
               <option value="">
                 Semua program studi
               </option>
 
-              {programs.map((item) => (
-                <option key={item} value={item}>
-                  {item}
-                </option>
-              ))}
+              {programs.map(
+                (
+                  item,
+                ) => (
+                  <option
+                    key={
+                      item
+                    }
+                    value={
+                      item
+                    }
+                  >
+                    {item}
+                  </option>
+                ),
+              )}
             </select>
 
+            {/* SEMESTER */}
             <select
-              value={semester}
-              onChange={(event) =>
-                setSemester(event.target.value)
+              value={
+                semester
               }
-              className={filterClass}
+              onChange={(
+                event,
+              ) =>
+                setSemester(
+                  event.target
+                    .value,
+                )
+              }
+              className={
+                filterClass
+              }
               aria-label="Filter semester"
             >
-              <option value="">Semua semester</option>
+              <option value="">
+                Semua semester
+              </option>
 
               {Array.from(
-                { length: 8 },
-                (_, index) => index + 1,
-              ).map((item) => (
-                <option
-                  key={item}
-                  value={String(item)}
-                >
-                  Semester {item}
-                </option>
-              ))}
-            </select>
-
-            <select
-              value={period}
-              onChange={(event) =>
-                setPeriod(event.target.value)
-              }
-              className={filterClass}
-              aria-label="Filter periode akademik"
-            >
-              <option value="">Semua periode</option>
-
-              {periods.map((item) => (
-                <option key={item} value={item}>
-                  {item}
-                </option>
-              ))}
+                {
+                  length: 8,
+                },
+                (
+                  _,
+                  index,
+                ) =>
+                  index + 1,
+              ).map(
+                (
+                  item,
+                ) => (
+                  <option
+                    key={
+                      item
+                    }
+                    value={String(
+                      item,
+                    )}
+                  >
+                    Semester{" "}
+                    {
+                      item
+                    }
+                  </option>
+                ),
+              )}
             </select>
           </div>
 
@@ -390,22 +584,36 @@ export function GradeTestimonialsClient({
               {courseQuery.trim() ? (
                 <>
                   Ditemukan{" "}
+
                   <strong className="text-slate-800">
-                    {filtered.length}
+                    {
+                      filtered.length
+                    }
                   </strong>{" "}
-                  semester yang memuat mata kuliah{" "}
+
+                  testimoni yang
+                  memuat mata kuliah{" "}
+
                   <strong className="text-teal-700">
-                    “{courseQuery.trim()}”
+                    “
+                    {
+                      courseQuery.trim()
+                    }
+                    ”
                   </strong>
                   .
                 </>
               ) : (
                 <>
                   Menampilkan{" "}
+
                   <strong className="text-slate-800">
-                    {filtered.length}
+                    {
+                      filtered.length
+                    }
                   </strong>{" "}
-                  testimoni semester.
+
+                  testimoni nilai.
                 </>
               )}
             </p>
@@ -413,7 +621,9 @@ export function GradeTestimonialsClient({
             {hasActiveFilters && (
               <button
                 type="button"
-                onClick={resetFilters}
+                onClick={
+                  resetFilters
+                }
                 className="self-start rounded-xl border border-slate-200 bg-slate-50 px-4 py-2 text-sm font-extrabold text-slate-600 transition hover:border-teal-500 hover:bg-teal-50 hover:text-teal-700 sm:self-auto"
               >
                 Reset Filter
@@ -423,7 +633,9 @@ export function GradeTestimonialsClient({
         </div>
       )}
 
-      {totalSlides > 0 && (
+      {/* SLIDER */}
+      {totalSlides >
+        0 && (
         <div
           className={
             compact
@@ -439,22 +651,34 @@ export function GradeTestimonialsClient({
                 </p>
 
                 <p className="mt-1 text-sm font-semibold leading-6 text-slate-500">
-                  Geser ke samping untuk melihat semester
-                  lainnya.
+                  Geser ke samping
+                  untuk melihat
+                  semester lainnya.
                 </p>
               </div>
 
               <div className="flex shrink-0 items-center gap-2">
                 <span className="mr-1 min-w-[58px] text-center text-sm font-extrabold tabular-nums text-slate-500">
-                  {activeIndex + 1} / {totalSlides}
+                  {activeIndex +
+                    1}{" "}
+                  /{" "}
+                  {
+                    totalSlides
+                  }
                 </span>
 
                 <button
                   type="button"
-                  aria-label="Lihat testimoni sebelumnya"
-                  disabled={activeIndex === 0}
+                  aria-label="Lihat semester sebelumnya"
+                  disabled={
+                    activeIndex ===
+                    0
+                  }
                   onClick={() =>
-                    scrollToSlide(activeIndex - 1)
+                    scrollToSlide(
+                      activeIndex -
+                        1,
+                    )
                   }
                   className="grid h-11 w-11 place-items-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:border-teal-500 hover:bg-teal-50 hover:text-teal-700 disabled:cursor-not-allowed disabled:opacity-40"
                 >
@@ -463,12 +687,17 @@ export function GradeTestimonialsClient({
 
                 <button
                   type="button"
-                  aria-label="Lihat testimoni berikutnya"
+                  aria-label="Lihat semester berikutnya"
                   disabled={
-                    activeIndex === totalSlides - 1
+                    activeIndex ===
+                    totalSlides -
+                      1
                   }
                   onClick={() =>
-                    scrollToSlide(activeIndex + 1)
+                    scrollToSlide(
+                      activeIndex +
+                        1,
+                    )
                   }
                   className="grid h-11 w-11 place-items-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:border-teal-500 hover:bg-teal-50 hover:text-teal-700 disabled:cursor-not-allowed disabled:opacity-40"
                 >
@@ -480,29 +709,48 @@ export function GradeTestimonialsClient({
 
           <div className="w-full min-w-0 overflow-hidden">
             <div
-              ref={sliderRef}
-              onScroll={handleSliderScroll}
-              onKeyDown={handleSliderKeyDown}
-              tabIndex={0}
+              ref={
+                sliderRef
+              }
+              onScroll={
+                handleSliderScroll
+              }
+              onKeyDown={
+                handleSliderKeyDown
+              }
+              tabIndex={
+                0
+              }
               role="region"
               aria-label="Galeri testimoni nilai"
               className={[
                 "flex w-full snap-x snap-mandatory overflow-x-auto overscroll-x-contain scroll-smooth pb-4 outline-none",
+
                 "[scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
-                compact ? "gap-0" : "gap-5",
-              ].join(" ")}
+
+                compact
+                  ? "gap-0"
+                  : "gap-5",
+              ].join(
+                " ",
+              )}
             >
               {displayedTestimonials.map(
-                (item, index) => (
+                (
+                  item,
+                  index,
+                ) => (
                   <div
-                    key={item.id}
+                    key={
+                      item.id
+                    }
                     className="w-full min-w-full max-w-full shrink-0 snap-start [scroll-snap-stop:always]"
-                    aria-label={`Testimoni ${
-                      index + 1
-                    } dari ${totalSlides}`}
+                    aria-label={`Semester ${item.semester}, ${index + 1} dari ${totalSlides}`}
                   >
                     <GradeTranscriptCard
-                      testimonial={item}
+                      testimonial={
+                        item
+                      }
                     />
                   </div>
                 ),
@@ -510,80 +758,107 @@ export function GradeTestimonialsClient({
             </div>
           </div>
 
-          {!compact && totalSlides > 1 && (
-            <>
-              <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-slate-200">
-                <div
-                  className="h-full rounded-full bg-teal-700 transition-[width] duration-300 ease-out"
-                  style={{
-                    width: `${
-                      ((activeIndex + 1) /
-                        totalSlides) *
-                      100
-                    }%`,
-                  }}
-                />
-              </div>
+          {!compact &&
+            totalSlides >
+              1 && (
+              <>
+                <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-slate-200">
+                  <div
+                    className="h-full rounded-full bg-teal-700 transition-[width] duration-300 ease-out"
+                    style={{
+                      width: `${
+                        ((activeIndex +
+                          1) /
+                          totalSlides) *
+                        100
+                      }%`,
+                    }}
+                  />
+                </div>
 
-              <div className="mt-4 flex items-center justify-center gap-3 sm:hidden">
-                <button
-                  type="button"
-                  aria-label="Lihat testimoni sebelumnya"
-                  disabled={activeIndex === 0}
-                  onClick={() =>
-                    scrollToSlide(activeIndex - 1)
-                  }
-                  className="grid h-10 w-10 place-items-center rounded-full border border-slate-200 bg-white text-slate-700 disabled:cursor-not-allowed disabled:opacity-40"
-                >
-                  <ArrowLeftIcon />
-                </button>
+                <div className="mt-4 flex items-center justify-center gap-3 sm:hidden">
+                  <button
+                    type="button"
+                    aria-label="Semester sebelumnya"
+                    disabled={
+                      activeIndex ===
+                      0
+                    }
+                    onClick={() =>
+                      scrollToSlide(
+                        activeIndex -
+                          1,
+                      )
+                    }
+                    className="grid h-10 w-10 place-items-center rounded-full border border-slate-200 bg-white text-slate-700 disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    <ArrowLeftIcon />
+                  </button>
 
-                <span className="min-w-[70px] text-center text-sm font-extrabold tabular-nums text-slate-500">
-                  {activeIndex + 1} / {totalSlides}
-                </span>
+                  <span className="min-w-[70px] text-center text-sm font-extrabold tabular-nums text-slate-500">
+                    {activeIndex +
+                      1}{" "}
+                    /{" "}
+                    {
+                      totalSlides
+                    }
+                  </span>
 
-                <button
-                  type="button"
-                  aria-label="Lihat testimoni berikutnya"
-                  disabled={
-                    activeIndex === totalSlides - 1
-                  }
-                  onClick={() =>
-                    scrollToSlide(activeIndex + 1)
-                  }
-                  className="grid h-10 w-10 place-items-center rounded-full border border-slate-200 bg-white text-slate-700 disabled:cursor-not-allowed disabled:opacity-40"
-                >
-                  <ArrowRightIcon />
-                </button>
-              </div>
-            </>
-          )}
+                  <button
+                    type="button"
+                    aria-label="Semester berikutnya"
+                    disabled={
+                      activeIndex ===
+                      totalSlides -
+                        1
+                    }
+                    onClick={() =>
+                      scrollToSlide(
+                        activeIndex +
+                          1,
+                      )
+                    }
+                    className="grid h-10 w-10 place-items-center rounded-full border border-slate-200 bg-white text-slate-700 disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    <ArrowRightIcon />
+                  </button>
+                </div>
+              </>
+            )}
         </div>
       )}
 
-      {filtered.length === 0 && (
+      {/* EMPTY STATE */}
+      {filtered.length ===
+        0 && (
         <div className="mt-8 rounded-[1.75rem] border border-dashed border-slate-300 bg-white px-6 py-12 text-center">
           <div className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-slate-100 text-slate-400">
             <SearchIcon />
           </div>
 
           <h3 className="mt-5 text-lg font-black text-slate-950">
-            Testimoni tidak ditemukan
+            Testimoni tidak
+            ditemukan
           </h3>
 
           <p className="mx-auto mt-2 max-w-md leading-7 text-slate-600">
-            Belum ada semester yang cocok dengan program
-            studi, semester, periode, atau nama mata kuliah
+            Belum ada data yang
+            cocok dengan program
+            studi, semester, atau
+            nama mata kuliah
             tersebut.
           </p>
 
           {hasActiveFilters && (
             <button
               type="button"
-              onClick={resetFilters}
+              onClick={
+                resetFilters
+              }
               className="mt-5 rounded-2xl bg-teal-700 px-5 py-3 font-extrabold text-white transition hover:bg-teal-800"
             >
-              Tampilkan Semua Testimoni
+              Tampilkan Semua
+              Testimoni
             </button>
           )}
         </div>
