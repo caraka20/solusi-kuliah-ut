@@ -29,6 +29,12 @@ import {
   siteConfig,
 } from "@/data/site";
 
+/**
+ * =====================================
+ * VIEWPORT
+ * =====================================
+ */
+
 export const viewport:
   Viewport = {
     width:
@@ -42,13 +48,75 @@ export const viewport:
 
     themeColor:
       "#0f172a",
+
+    colorScheme:
+      "light",
   };
 
+/**
+ * =====================================
+ * PRIMARY SEO
+ * =====================================
+ *
+ * Fokus keyword utama:
+ *
+ * Jasa Tugas UT
+ * Tuton UT
+ * KARIL UT
+ * Metode Penelitian UT
+ *
+ * Tidak menggunakan meta keywords
+ * karena fokus SEO modern berada pada:
+ *
+ * - title
+ * - description
+ * - heading
+ * - konten
+ * - internal linking
+ * - structured data
+ * - crawlability
+ */
+
+const seoTitle =
+  "Jasa Tugas UT | Tuton, KARIL, Metopen & Diskusi";
+
+const seoDescription =
+  "Jasa Tugas UT untuk Tuton, Diskusi, Tugas, KARIL, dan Metode Penelitian mahasiswa Universitas Terbuka. Lihat layanan, testimoni, bukti hasil, dan konsultasi WhatsApp.";
+
+/**
+ * =====================================
+ * SOCIAL / WHATSAPP
+ * =====================================
+ */
+
 const shareTitle =
-  "Jasa Tugas UT | Tuton, KARIL & Metopen Mulai Rp100 Ribu";
+  "Jasa Tugas UT | Tuton, KARIL & Metopen untuk Mahasiswa UT";
 
 const shareDescription =
-  "Tuton lengkap, Diskusi & Tugas per sesi, KARIL, dan Metode Penelitian untuk mahasiswa UT. Lihat paket, harga promo, testimoni chat, bukti nilai, dan hasil.";
+  "Butuh bantuan kebutuhan kuliah UT? Lihat layanan Tuton, Diskusi & Tugas per sesi, KARIL, Metode Penelitian, testimoni, bukti hasil, dan konsultasi langsung.";
+
+/**
+ * =====================================
+ * SEARCH CONSOLE
+ * =====================================
+ *
+ * Opsional.
+ *
+ * Tambahkan ke .env.production:
+ *
+ * NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION=xxxx
+ */
+
+const googleSiteVerification =
+  process.env
+    .NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
+    ?.trim();
+
+/**
+ * =====================================
+ * METADATA
+ * =====================================
+ */
 
 export const metadata:
   Metadata = {
@@ -60,17 +128,91 @@ export const metadata:
     applicationName:
       siteConfig.brandName,
 
+    /**
+     * Google Search Title
+     */
     title: {
       default:
-        siteConfig.seoTitle,
+        seoTitle,
 
       template:
         `%s | ${siteConfig.brandName}`,
     },
 
+    /**
+     * Google Search Description
+     */
     description:
-      siteConfig.description,
+      seoDescription,
 
+    /**
+     * Brand
+     */
+    creator:
+      siteConfig.brandName,
+
+    publisher:
+      siteConfig.brandName,
+
+    category:
+      "Education",
+
+    /**
+     * Canonical URL
+     */
+    alternates: {
+      canonical:
+        siteConfig.url,
+    },
+
+    /**
+     * Search Engine Directives
+     */
+    robots: {
+      index:
+        true,
+
+      follow:
+        true,
+
+      nocache:
+        false,
+
+      googleBot: {
+        index:
+          true,
+
+        follow:
+          true,
+
+        noimageindex:
+          false,
+
+        "max-video-preview":
+          -1,
+
+        "max-image-preview":
+          "large",
+
+        "max-snippet":
+          -1,
+      },
+    },
+
+    /**
+     * Google Search Console
+     */
+    verification:
+      googleSiteVerification
+        ? {
+            google:
+              googleSiteVerification,
+          }
+        : undefined,
+
+    /**
+     * Icons
+     */
     icons: {
       icon: [
         {
@@ -99,6 +241,19 @@ export const metadata:
       ],
     },
 
+    /**
+     * ===================================
+     * OPEN GRAPH
+     * ===================================
+     *
+     * Dipakai WhatsApp, Facebook,
+     * Telegram, Discord, dll.
+     *
+     * Gambarnya otomatis diambil dari:
+     *
+     * src/app/opengraph-image.png
+     */
+
     openGraph: {
       type:
         "website",
@@ -119,6 +274,12 @@ export const metadata:
         shareDescription,
     },
 
+    /**
+     * ===================================
+     * TWITTER / X
+     * ===================================
+     */
+
     twitter: {
       card:
         "summary_large_image",
@@ -128,13 +289,33 @@ export const metadata:
 
       description:
         shareDescription,
+
+      creator:
+        siteConfig.tiktokHandle,
     },
 
-    alternates: {
-      canonical:
-        siteConfig.url,
+    /**
+     * Membantu browser tidak
+     * mendeteksi angka sebagai telepon
+     * secara sembarangan.
+     */
+    formatDetection: {
+      telephone:
+        false,
+
+      email:
+        false,
+
+      address:
+        false,
     },
   };
+
+/**
+ * =====================================
+ * ROOT LAYOUT
+ * =====================================
+ */
 
 export default function RootLayout({
   children,
@@ -142,32 +323,204 @@ export default function RootLayout({
   children:
     React.ReactNode;
 }>) {
-  const jsonLd = {
-    "@context":
-      "https://schema.org",
+  /**
+   * ===================================
+   * STRUCTURED DATA
+   * ===================================
+   *
+   * 1. Organization
+   * 2. WebSite
+   *
+   * Jangan memasukkan:
+   *
+   * - fake aggregateRating
+   * - fake review count
+   * - fake award
+   *
+   * Google cukup cerewet soal itu,
+   * dan untuk sekali ini memang benar.
+   */
 
-    "@type":
-      "ProfessionalService",
+  const structuredData = [
+    {
+      "@context":
+        "https://schema.org",
 
-    name:
-      siteConfig.brandName,
+      "@type":
+        "Organization",
 
-    url:
-      siteConfig.url,
+      "@id":
+        `${siteConfig.url}/#organization`,
 
-    email:
-      siteConfig.email,
+      name:
+        siteConfig.brandName,
 
-    telephone:
-      siteConfig.whatsappDisplay,
+      alternateName:
+        "Jasa Tugas UT",
 
-    description:
-      siteConfig.description,
+      url:
+        siteConfig.url,
 
-    sameAs: [
-      siteConfig.tiktokUrl,
-    ],
-  };
+      logo:
+        `${siteConfig.url}/brand/logo-solusi-kuliah-ut.svg`,
+
+      description:
+        seoDescription,
+
+      email:
+        siteConfig.email,
+
+      telephone:
+        `+${siteConfig.whatsappNumber}`,
+
+      contactPoint: {
+        "@type":
+          "ContactPoint",
+
+        telephone:
+          `+${siteConfig.whatsappNumber}`,
+
+        contactType:
+          "customer service",
+
+        areaServed:
+          "ID",
+
+        availableLanguage: [
+          "Indonesian",
+        ],
+      },
+
+      areaServed: {
+        "@type":
+          "Country",
+
+        name:
+          "Indonesia",
+      },
+
+      sameAs: [
+        siteConfig.tiktokUrl,
+      ],
+
+      hasOfferCatalog: {
+        "@type":
+          "OfferCatalog",
+
+        name:
+          "Layanan Solusi Kuliah UT",
+
+        itemListElement: [
+          {
+            "@type":
+              "Offer",
+
+            itemOffered: {
+              "@type":
+                "Service",
+
+              name:
+                "Layanan Tuton UT",
+
+              url:
+                `${siteConfig.url}/tuton`,
+
+              description:
+                "Bantuan penyusunan dan perbaikan kebutuhan Tuton mahasiswa Universitas Terbuka.",
+            },
+          },
+
+          {
+            "@type":
+              "Offer",
+
+            itemOffered: {
+              "@type":
+                "Service",
+
+              name:
+                "Diskusi dan Tugas UT Per Sesi",
+
+              url:
+                `${siteConfig.url}/tuton`,
+
+              description:
+                "Layanan untuk kebutuhan Diskusi dan Tugas Tuton per sesi mahasiswa Universitas Terbuka.",
+            },
+          },
+
+          {
+            "@type":
+              "Offer",
+
+            itemOffered: {
+              "@type":
+                "Service",
+
+              name:
+                "Penyusunan KARIL UT",
+
+              url:
+                `${siteConfig.url}/karil`,
+
+              description:
+                "Bimbingan teknis dan penyusunan KARIL untuk mahasiswa Universitas Terbuka.",
+            },
+          },
+
+          {
+            "@type":
+              "Offer",
+
+            itemOffered: {
+              "@type":
+                "Service",
+
+              name:
+                "Metode Penelitian UT",
+
+              url:
+                `${siteConfig.url}/metode-penelitian`,
+
+              description:
+                "Bimbingan teknis dan penyusunan proposal Metode Penelitian mahasiswa Universitas Terbuka.",
+            },
+          },
+        ],
+      },
+    },
+
+    {
+      "@context":
+        "https://schema.org",
+
+      "@type":
+        "WebSite",
+
+      "@id":
+        `${siteConfig.url}/#website`,
+
+      url:
+        siteConfig.url,
+
+      name:
+        siteConfig.brandName,
+
+      alternateName:
+        "Jasa Tugas UT",
+
+      description:
+        seoDescription,
+
+      inLanguage:
+        "id-ID",
+
+      publisher: {
+        "@id":
+          `${siteConfig.url}/#organization`,
+      },
+    },
+  ];
 
   return (
     <html
@@ -192,7 +545,10 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{
             __html:
               JSON.stringify(
-                jsonLd,
+                structuredData,
+              ).replace(
+                /</g,
+                "\\u003c",
               ),
           }}
         />

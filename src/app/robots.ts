@@ -9,19 +9,25 @@ import {
 export default function robots():
   MetadataRoute.Robots {
   return {
-    rules: {
-      userAgent: "*",
-      allow: "/",
+    rules: [
+      {
+        userAgent:
+          "*",
 
-      disallow: [
-        "/admin/",
-        "/api/admin/",
-      ],
-    },
+        allow:
+          "/",
+
+        disallow: [
+          "/admin/",
+          "/api/",
+        ],
+      },
+    ],
 
     sitemap:
       `${siteConfig.url}/sitemap.xml`,
 
-    host: siteConfig.url,
+    host:
+      siteConfig.url,
   };
 }
