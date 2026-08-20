@@ -1094,11 +1094,11 @@ export default async function HomePage() {
               <div className="inline-flex items-center gap-2 rounded-full bg-teal-50 px-3.5 py-2 text-xs font-black uppercase tracking-[0.12em] text-teal-700">
                 <GraduationCap className="h-4 w-4" />
 
-                Bukti Nilai Tuton & Per Sesi
+                Contoh Tampilan Nilai
               </div>
 
               <h2 className="mt-5 text-3xl font-black tracking-[-0.045em] text-slate-950 sm:text-4xl lg:text-5xl">
-                Hasil dari berbagai
+                Contoh hasil dari berbagai
                 <span className="text-teal-700">
                   {" "}
                   program studi.
@@ -1109,9 +1109,13 @@ export default async function HomePage() {
                 Cari berdasarkan mata
                 kuliah, program studi,
                 atau semester untuk
-                melihat data nilai
-                Tuton, Diskusi, dan
-                Tugas yang tersedia.
+                melihat contoh tampilan
+                nilai Tuton, Diskusi,
+                dan Tugas. Data simulasi
+                digunakan sebagai
+                pratinjau tampilan dan
+                bukan testimoni pelanggan
+                nyata.
               </p>
             </div>
           </Reveal>
@@ -1120,7 +1124,7 @@ export default async function HomePage() {
             delay={120}
             className="mt-10"
           >
-            <GradeTestimonials />
+            <GradeTestimonials mode="preview" />
           </Reveal>
 
           <Reveal delay={180}>
