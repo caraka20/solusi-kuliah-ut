@@ -28,6 +28,12 @@ export async function getChatTestimonials(): Promise<
       label:
         row.label ||
         `Chat pelanggan ${index + 1}`,
+
+      width:
+        row.width,
+
+      height:
+        row.height,
     }),
   );
 }

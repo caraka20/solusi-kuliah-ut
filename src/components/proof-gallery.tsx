@@ -15,6 +15,10 @@ import {
   ChatGallery,
 } from "@/components/chat-gallery";
 
+import {
+  UasResultGallery,
+} from "@/components/uas-result-gallery";
+
 import type {
   ChatTestimonial,
 } from "@/types/chat-testimonial";
@@ -34,6 +38,11 @@ const tabs = [
   [
     "chat",
     "Chat Pelanggan",
+  ],
+
+  [
+    "uas",
+    "Nilai UAS",
   ],
 
   [
@@ -607,9 +616,12 @@ export function ProofGallery({
                 "chat"
                   ? chatTestimonials.length
                   : id ===
-                      "karil"
-                    ? karilResults.length
-                    : metopenResults.length}
+                      "uas"
+                    ? "Baru"
+                    : id ===
+                        "karil"
+                      ? karilResults.length
+                      : metopenResults.length}
               </span>
             </button>
           ),
@@ -627,6 +639,16 @@ export function ProofGallery({
               chatTestimonials
             }
           />
+        </div>
+      )}
+
+      {/* ================================= */}
+      {/* NILAI UAS */}
+      {/* ================================= */}
+
+      {tab === "uas" && (
+        <div className="mt-8">
+          <UasResultGallery />
         </div>
       )}
 
