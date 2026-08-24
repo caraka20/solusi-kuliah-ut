@@ -72,7 +72,7 @@ export const services: Service[] = [
       4_000_000,
 
     promoPrice:
-      1_000_000,
+      1_500_000,
 
     payment:
       "DP 50% di awal, pelunasan mengikuti ketentuan layanan yang disepakati.",
@@ -259,7 +259,7 @@ export const services: Service[] = [
       3_000_000,
 
     promoPrice:
-      750_000,
+      1_000_000,
 
     payment:
       "DP 50% di awal, pelunasan mengikuti ketentuan layanan yang disepakati.",
@@ -328,7 +328,7 @@ export const services: Service[] = [
       3_000_000,
 
     promoPrice:
-      750_000,
+      1_000_000,
 
     payment:
       "DP 50% di awal, pelunasan mengikuti ketentuan layanan yang disepakati.",
