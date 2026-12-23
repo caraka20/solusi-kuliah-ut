@@ -113,19 +113,19 @@ export default async function ArticlePage({
     );
 
   return (
-    <main className="min-h-screen bg-slate-50">
-      <section className="border-b border-slate-200 bg-white">
+    <main className="min-h-screen">
+      <section className="border-b border-slate-200">
         <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-12">
           <Link
             href="/artikel"
-            className="inline-flex items-center gap-2 text-sm font-black text-slate-500 transition hover:text-teal-700"
+            className="inline-flex items-center gap-2 text-sm font-black text-slate-500 transition hover:text-brand-700"
           >
             <ArrowLeft className="h-4 w-4" />
             Kembali ke artikel
           </Link>
 
           <div className="mt-7 flex flex-wrap gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-teal-50 px-3 py-1.5 text-xs font-black text-teal-700">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-3 py-1.5 text-xs font-black text-brand-700">
               <BookOpenText className="h-3.5 w-3.5" />
               {activityLabel}
             </span>
@@ -140,7 +140,7 @@ export default async function ArticlePage({
               </span>
             )}
 
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1.5 text-xs font-black text-amber-700">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-mist px-3 py-1.5 text-xs font-black text-brand-700">
               <CalendarDays className="h-3.5 w-3.5" />
               Periode{" "}
               {
@@ -254,7 +254,7 @@ export default async function ArticlePage({
         <aside className="hidden lg:block">
           <div className="sticky top-24 space-y-4">
             <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-              <p className="text-xs font-black uppercase tracking-[0.14em] text-teal-700">
+              <p className="text-xs font-black uppercase tracking-[0.14em] text-brand-700">
                 Ringkasan
               </p>
 
@@ -311,7 +311,7 @@ export default async function ArticlePage({
 
             <Link
               href="/artikel"
-              className="flex min-h-12 items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 text-sm font-black text-slate-700 transition hover:border-teal-200 hover:text-teal-700"
+              className="flex min-h-12 items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 text-sm font-black text-slate-700 transition hover:border-brand-200 hover:text-brand-700"
             >
               <ArrowLeft className="h-4 w-4" />
               Artikel lainnya

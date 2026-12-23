@@ -36,7 +36,7 @@ export const adminSwal =
         "mt-5 flex w-full flex-col-reverse gap-2 px-4 pb-3 sm:flex-row sm:justify-center",
 
       confirmButton:
-        "inline-flex min-h-11 min-w-[130px] items-center justify-center rounded-xl bg-teal-700 px-5 py-2.5 text-sm font-black text-white transition hover:bg-teal-800 focus:outline-none focus:ring-4 focus:ring-teal-100",
+        "inline-flex min-h-11 min-w-[130px] items-center justify-center rounded-xl bg-brand-700 px-5 py-2.5 text-sm font-black text-white transition hover:bg-brand-800 focus:outline-none focus:ring-4 focus:ring-brand-100",
 
       cancelButton:
         "inline-flex min-h-11 min-w-[130px] items-center justify-center rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-black text-slate-600 transition hover:bg-slate-50 hover:text-slate-950 focus:outline-none focus:ring-4 focus:ring-slate-100",
@@ -270,7 +270,7 @@ export async function confirmAdmin({
         confirmButton:
           destructive
             ? "inline-flex min-h-11 min-w-[130px] items-center justify-center rounded-xl bg-rose-600 px-5 py-2.5 text-sm font-black text-white transition hover:bg-rose-700 focus:outline-none focus:ring-4 focus:ring-rose-100"
-            : "inline-flex min-h-11 min-w-[130px] items-center justify-center rounded-xl bg-teal-700 px-5 py-2.5 text-sm font-black text-white transition hover:bg-teal-800 focus:outline-none focus:ring-4 focus:ring-teal-100",
+            : "inline-flex min-h-11 min-w-[130px] items-center justify-center rounded-xl bg-brand-700 px-5 py-2.5 text-sm font-black text-white transition hover:bg-brand-800 focus:outline-none focus:ring-4 focus:ring-brand-100",
 
         cancelButton:
           "inline-flex min-h-11 min-w-[130px] items-center justify-center rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-black text-slate-600 transition hover:bg-slate-50 hover:text-slate-950 focus:outline-none focus:ring-4 focus:ring-slate-100",

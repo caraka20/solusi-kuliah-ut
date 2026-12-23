@@ -1,31 +1,13 @@
 "use client";
 
 import Image from "next/image";
+import { useState, type ReactNode } from "react";
 
-import {
-  useEffect,
-  useRef,
-  useState,
-  type KeyboardEvent,
-  type ReactNode,
-  type UIEvent,
-} from "react";
-
-import {
-  ChatGallery,
-} from "@/components/chat-gallery";
-
-import {
-  UasResultGallery,
-} from "@/components/uas-result-gallery";
-
-import type {
-  ChatTestimonial,
-} from "@/types/chat-testimonial";
-
-import type {
-  KarilResultEntry,
-} from "@/types/karil-result";
+import { AutoCarousel } from "@/components/auto-carousel";
+import { ScreenshotCarousel } from "@/components/screenshot-carousel";
+import { UasResultGallery } from "@/components/uas-result-gallery";
+import type { ChatTestimonial } from "@/types/chat-testimonial";
+import type { KarilResultEntry } from "@/types/karil-result";
 
 /*
  * Chat pelanggan sengaja diletakkan
@@ -131,46 +113,6 @@ function DrillbitIcon() {
         sizes="28px"
       />
     </span>
-  );
-}
-
-function ArrowLeftIcon() {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 24 24"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      className="h-5 w-5"
-    >
-      <path
-        d="m15 5-7 7 7 7"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
-function ArrowRightIcon() {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 24 24"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      className="h-5 w-5"
-    >
-      <path
-        d="m9 5 7 7-7 7"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
   );
 }
 
@@ -321,557 +263,77 @@ export function ProofGallery({
   chatTestimonials = [],
   initialTab = "chat",
 }: ProofGalleryProps) {
-  const submissionSliderRef =
-    useRef<HTMLDivElement>(
-      null,
-    );
+  const [tab, setTab] = useState<TabId>(initialTab);
 
-  const [
-    tab,
-    setTab,
-  ] =
-    useState<TabId>(
-      initialTab,
-    );
-
-  const [
-    activeSubmissionIndex,
-    setActiveSubmissionIndex,
-  ] =
-    useState(0);
-
-  const isSubmissionTab =
-    tab === "karil" ||
-    tab === "metopen";
-
-  const submissionResults =
-    tab === "metopen"
-      ? metopenResults
-      : karilResults;
-
-  const totalSubmissions =
-    submissionResults.length;
-
-  const submissionTitle =
-    tab === "metopen"
-      ? "Hasil Metode Penelitian"
-      : "Hasil akhir KARIL";
-
-  const submissionShortName =
-    tab === "metopen"
-      ? "Metode Penelitian"
-      : "KARIL";
-
-  useEffect(() => {
-    setTab(
-      initialTab,
-    );
-  }, [
-    initialTab,
-  ]);
-
-  useEffect(() => {
-    if (
-      !isSubmissionTab
-    ) {
-      return;
-    }
-
-    setActiveSubmissionIndex(
-      0,
-    );
-
-    const animationFrame =
-      requestAnimationFrame(
-        () => {
-          submissionSliderRef
-            .current
-            ?.scrollTo({
-              left:
-                0,
-
-              behavior:
-                "auto",
-            });
-        },
-      );
-
-    return () => {
-      cancelAnimationFrame(
-        animationFrame,
-      );
-    };
-  }, [
-    tab,
-    isSubmissionTab,
-    karilResults.length,
-    metopenResults.length,
-  ]);
-
-  function handleTabChange(
-    nextTab: TabId,
-  ) {
-    setTab(
-      nextTab,
-    );
-
-    setActiveSubmissionIndex(
-      0,
-    );
-  }
-
-  function scrollToSubmission(
-    index: number,
-  ) {
-    const container =
-      submissionSliderRef.current;
-
-    if (
-      !container ||
-      totalSubmissions ===
-        0
-    ) {
-      return;
-    }
-
-    const targetIndex =
-      Math.max(
-        0,
-
-        Math.min(
-          index,
-          totalSubmissions -
-            1,
-        ),
-      );
-
-    const targetSlide =
-      container.children[
-        targetIndex
-      ] as
-        | HTMLElement
-        | undefined;
-
-    if (
-      !targetSlide
-    ) {
-      return;
-    }
-
-    container.scrollTo({
-      left:
-        targetSlide.offsetLeft,
-
-      behavior:
-        "smooth",
-    });
-
-    setActiveSubmissionIndex(
-      targetIndex,
-    );
-  }
-
-  function handleSubmissionScroll(
-    event:
-      UIEvent<HTMLDivElement>,
-  ) {
-    const container =
-      event.currentTarget;
-
-    const slides =
-      Array.from(
-        container.children,
-      ) as HTMLElement[];
-
-    if (
-      slides.length ===
-      0
-    ) {
-      return;
-    }
-
-    const containerCenter =
-      container.scrollLeft +
-      container.clientWidth /
-        2;
-
-    let closestIndex =
-      0;
-
-    let closestDistance =
-      Number.POSITIVE_INFINITY;
-
-    slides.forEach(
-      (
-        slide,
-        index,
-      ) => {
-        const slideCenter =
-          slide.offsetLeft +
-          slide.offsetWidth /
-            2;
-
-        const distance =
-          Math.abs(
-            slideCenter -
-              containerCenter,
-          );
-
-        if (
-          distance <
-          closestDistance
-        ) {
-          closestDistance =
-            distance;
-
-          closestIndex =
-            index;
-        }
-      },
-    );
-
-    if (
-      closestIndex !==
-      activeSubmissionIndex
-    ) {
-      setActiveSubmissionIndex(
-        closestIndex,
-      );
-    }
-  }
-
-  function handleSubmissionKeyDown(
-    event:
-      KeyboardEvent<HTMLDivElement>,
-  ) {
-    if (
-      event.key ===
-      "ArrowLeft"
-    ) {
-      event.preventDefault();
-
-      scrollToSubmission(
-        activeSubmissionIndex -
-          1,
-      );
-    }
-
-    if (
-      event.key ===
-      "ArrowRight"
-    ) {
-      event.preventDefault();
-
-      scrollToSubmission(
-        activeSubmissionIndex +
-          1,
-      );
-    }
-  }
+  const counts: Record<TabId, number | string> = {
+    chat: chatTestimonials.length,
+    uas: "Baru",
+    karil: karilResults.length,
+    metopen: metopenResults.length,
+  };
+  const submissions = tab === "metopen" ? metopenResults : karilResults;
+  const submissionLabel =
+    tab === "metopen" ? "Hasil Metode Penelitian" : "Hasil KARIL";
 
   return (
-    <div className="min-w-0 overflow-hidden">
-      {/* ================================= */}
-      {/* TAB */}
-      {/* ================================= */}
-
+    <div className="min-w-0">
       <div className="flex min-w-0 gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        {tabs.map(
-          ([
-            id,
-            label,
-          ]) => (
-            <button
-              key={id}
-              type="button"
-              onClick={() =>
-                handleTabChange(
-                  id,
-                )
-              }
-              className={[
-                "shrink-0 rounded-full px-4 py-2.5 text-sm font-extrabold transition duration-300",
-
-                tab === id
-                  ? "bg-teal-700 text-white shadow-sm"
-                  : "border border-slate-200 bg-white text-slate-700 hover:border-teal-400 hover:bg-teal-50 hover:text-teal-700",
-              ].join(
-                " ",
-              )}
-            >
-              {label}
-
-              <span
-                className={[
-                  "ml-2 rounded-full px-2 py-0.5 text-[10px] font-black",
-
-                  tab === id
-                    ? "bg-white/15 text-white"
-                    : "bg-slate-100 text-slate-500",
-                ].join(
-                  " ",
-                )}
-              >
-                {id ===
-                "chat"
-                  ? chatTestimonials.length
-                  : id ===
-                      "uas"
-                    ? "Baru"
-                    : id ===
-                        "karil"
-                      ? karilResults.length
-                      : metopenResults.length}
-              </span>
-            </button>
-          ),
-        )}
+        {tabs.map(([id, label]) => (
+          <button
+            key={id}
+            type="button"
+            aria-pressed={tab === id}
+            onClick={() => setTab(id)}
+            className={`min-h-11 shrink-0 rounded-full border px-4 transition ${
+              tab === id
+                ? "border-navy bg-navy text-white"
+                : "border-slate-200 bg-white text-slate-700 hover:border-navy hover:text-navy"
+            }`}
+          >
+            <span className="text-[15px] font-bold">{label}</span>
+            <span className="ml-2 text-sm opacity-75">{counts[id]}</span>
+          </button>
+        ))}
       </div>
 
-      {/* ================================= */}
-      {/* CHAT PELANGGAN */}
-      {/* ================================= */}
-
-      {tab === "chat" && (
-        <div className="mt-8">
-          <ChatGallery
-            items={
-              chatTestimonials
-            }
-          />
-        </div>
-      )}
-
-      {/* ================================= */}
-      {/* NILAI UAS */}
-      {/* ================================= */}
-
-      {tab === "uas" && (
-        <div className="mt-8">
+      <div className="mt-6">
+        {tab === "uas" ? (
           <UasResultGallery />
-        </div>
-      )}
-
-      {/* ================================= */}
-      {/* KARIL / METOPEN */}
-      {/* DESAIN LAMA DIKEMBALIKAN */}
-      {/* ================================= */}
-
-      {isSubmissionTab && (
-        <div className="mt-8 w-full min-w-0">
-          {totalSubmissions >
-          0 ? (
-            <>
-              {/* HEADER CONTROL */}
-
-              <div className="mb-5 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                <div className="min-w-0">
-                  <p className="text-sm font-extrabold text-slate-800">
-                    {
-                      submissionTitle
-                    }
-                  </p>
-
-                  <p className="mt-1 text-sm font-semibold leading-6 text-slate-500">
-                    Geser ke samping
-                    untuk melihat
-                    hasil lainnya.
-                  </p>
-                </div>
-
-                <div className="flex shrink-0 items-center gap-2">
-                  <span className="mr-1 min-w-[60px] text-center text-sm font-extrabold tabular-nums text-slate-500">
-                    {activeSubmissionIndex +
-                      1}{" "}
-                    /{" "}
-                    {
-                      totalSubmissions
-                    }
-                  </span>
-
-                  {/* PREVIOUS */}
-
-                  <button
-                    type="button"
-                    aria-label={`Lihat hasil ${submissionShortName} sebelumnya`}
-                    disabled={
-                      activeSubmissionIndex ===
-                      0
-                    }
-                    onClick={() =>
-                      scrollToSubmission(
-                        activeSubmissionIndex -
-                          1,
-                      )
-                    }
-                    className="grid h-11 w-11 place-items-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:border-teal-500 hover:bg-teal-50 hover:text-teal-700 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-slate-200 disabled:hover:bg-white disabled:hover:text-slate-700"
-                  >
-                    <ArrowLeftIcon />
-                  </button>
-
-                  {/* NEXT */}
-
-                  <button
-                    type="button"
-                    aria-label={`Lihat hasil ${submissionShortName} berikutnya`}
-                    disabled={
-                      activeSubmissionIndex ===
-                      totalSubmissions -
-                        1
-                    }
-                    onClick={() =>
-                      scrollToSubmission(
-                        activeSubmissionIndex +
-                          1,
-                      )
-                    }
-                    className="grid h-11 w-11 place-items-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:border-teal-500 hover:bg-teal-50 hover:text-teal-700 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-slate-200 disabled:hover:bg-white disabled:hover:text-slate-700"
-                  >
-                    <ArrowRightIcon />
-                  </button>
-                </div>
-              </div>
-
-              {/* SLIDER */}
-
-              <div className="w-full min-w-0 overflow-hidden">
-                <div
-                  ref={
-                    submissionSliderRef
-                  }
-                  onScroll={
-                    handleSubmissionScroll
-                  }
-                  onKeyDown={
-                    handleSubmissionKeyDown
-                  }
-                  tabIndex={
-                    0
-                  }
-                  role="region"
-                  aria-label={`Galeri hasil ${submissionShortName}`}
-                  className="flex w-full snap-x snap-mandatory gap-5 overflow-x-auto overscroll-x-contain scroll-smooth pb-4 outline-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-                >
-                  {submissionResults.map(
-                    (
-                      entry,
-                      index,
-                    ) => (
-                      <div
-                        key={
-                          entry.id
-                        }
-                        className="w-full min-w-full max-w-full shrink-0 snap-start [scroll-snap-stop:always]"
-                        aria-label={`Hasil ${submissionShortName} ${
-                          index +
-                          1
-                        } dari ${totalSubmissions}`}
-                      >
-                        <div className="overflow-hidden rounded-[24px] border border-slate-200 bg-white shadow-sm">
-                          <SubmissionCard
-                            entry={
-                              entry
-                            }
-                          />
-                        </div>
-                      </div>
-                    ),
-                  )}
-                </div>
-              </div>
-
-              {/* PROGRESS */}
-
-              {totalSubmissions >
-                1 && (
-                <>
-                  <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-slate-200">
-                    <div
-                      className="h-full rounded-full bg-teal-700 transition-[width] duration-300 ease-out"
-                      style={{
-                        width: `${
-                          ((activeSubmissionIndex +
-                            1) /
-                            totalSubmissions) *
-                          100
-                        }%`,
-                      }}
-                    />
-                  </div>
-
-                  {/* MOBILE NAV */}
-
-                  <div className="mt-4 flex items-center justify-center gap-3 sm:hidden">
-                    <button
-                      type="button"
-                      aria-label="Sebelumnya"
-                      disabled={
-                        activeSubmissionIndex ===
-                        0
-                      }
-                      onClick={() =>
-                        scrollToSubmission(
-                          activeSubmissionIndex -
-                            1,
-                        )
-                      }
-                      className="grid h-10 w-10 place-items-center rounded-full border border-slate-200 bg-white text-slate-700 disabled:cursor-not-allowed disabled:opacity-40"
-                    >
-                      <ArrowLeftIcon />
-                    </button>
-
-                    <span className="min-w-[68px] text-center text-sm font-extrabold tabular-nums text-slate-500">
-                      {activeSubmissionIndex +
-                        1}{" "}
-                      /{" "}
-                      {
-                        totalSubmissions
-                      }
-                    </span>
-
-                    <button
-                      type="button"
-                      aria-label="Berikutnya"
-                      disabled={
-                        activeSubmissionIndex ===
-                        totalSubmissions -
-                          1
-                      }
-                      onClick={() =>
-                        scrollToSubmission(
-                          activeSubmissionIndex +
-                            1,
-                        )
-                      }
-                      className="grid h-10 w-10 place-items-center rounded-full border border-slate-200 bg-white text-slate-700 disabled:cursor-not-allowed disabled:opacity-40"
-                    >
-                      <ArrowRightIcon />
-                    </button>
-                  </div>
-                </>
-              )}
-            </>
+        ) : tab === "chat" ? (
+          chatTestimonials.length > 0 ? (
+            <ScreenshotCarousel
+              items={chatTestimonials}
+              label="Chat pelanggan"
+            />
           ) : (
-            /* EMPTY */
-            <div className="rounded-[1.75rem] border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
-              <h3 className="text-lg font-black text-slate-950">
-                Hasil{" "}
-                {
-                  submissionShortName
-                }{" "}
-                belum tersedia
-              </h3>
-
-              <p className="mx-auto mt-2 max-w-md leading-7 text-slate-600">
-                Bukti hasil akan
-                tampil otomatis
-                ketika data sudah
-                tersedia.
-              </p>
-            </div>
-          )}
-        </div>
-      )}
+            <EmptyProof label="Chat pelanggan" />
+          )
+        ) : submissions.length > 0 ? (
+          <AutoCarousel
+            key={tab}
+            items={submissions}
+            label={submissionLabel}
+            itemClassName="w-[84vw] max-w-[640px]"
+            secondsPerItem={14}
+            minPerLoop={4}
+            renderItem={(entry) => (
+              <div className="h-full overflow-hidden rounded-3xl border border-slate-200 bg-white">
+                <SubmissionCard entry={entry} />
+              </div>
+            )}
+          />
+        ) : (
+          <EmptyProof label={submissionLabel} />
+        )}
+      </div>
     </div>
+  );
+}
+
+function EmptyProof({ label }: { label: string }) {
+  return (
+    <p className="rounded-3xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center text-slate-600">
+      {label} belum tersedia.
+    </p>
   );
 }

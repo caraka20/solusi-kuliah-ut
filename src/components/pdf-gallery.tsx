@@ -50,8 +50,8 @@ export function PdfGallery() {
               className={[
                 "shrink-0 rounded-full border px-5 py-3 text-sm font-bold transition",
                 isActive
-                  ? "border-teal-700 bg-teal-700 text-white shadow-sm"
-                  : "border-slate-200 bg-white text-slate-700 hover:border-teal-400 hover:text-teal-700",
+                  ? "border-brand-700 bg-brand-700 text-white shadow-sm"
+                  : "border-slate-200 bg-white text-slate-700 hover:border-brand-400 hover:text-brand-700",
               ].join(" ")}
             >
               {document.title}

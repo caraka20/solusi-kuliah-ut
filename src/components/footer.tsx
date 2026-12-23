@@ -59,7 +59,6 @@ export function Footer() {
 
   return (
     <footer className="relative overflow-hidden bg-slate-950 pb-24 pt-14 text-white md:pb-14">
-      <div className="pointer-events-none absolute -left-40 bottom-0 h-96 w-96 rounded-full bg-teal-500/5 blur-[100px]" />
 
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid gap-10 lg:grid-cols-[1.25fr_.75fr_.75fr]">
@@ -82,7 +81,7 @@ export function Footer() {
               }
               target="_blank"
               rel="noreferrer"
-              className="mt-5 inline-flex min-h-12 items-center gap-2 rounded-xl bg-emerald-600 px-5 py-3 text-sm font-black text-white transition hover:-translate-y-0.5 hover:bg-emerald-500"
+              className="mt-5 inline-flex min-h-12 items-center gap-2 rounded-xl bg-sun px-5 py-3 text-sm font-bold text-slate-950 transition hover:bg-white"
             >
               <MessageCircle className="h-4 w-4" />
 
@@ -108,7 +107,7 @@ export function Footer() {
                     href={
                       item.href
                     }
-                    className="w-fit rounded-lg py-1.5 text-sm font-semibold text-slate-400 transition hover:translate-x-1 hover:text-teal-300"
+                    className="w-fit rounded-lg py-1.5 text-sm font-semibold text-slate-400 transition hover:translate-x-1 hover:text-brand-300"
                   >
                     {
                       item.label
@@ -132,7 +131,7 @@ export function Footer() {
                 }
                 target="_blank"
                 rel="noreferrer"
-                className="transition hover:text-teal-300"
+                className="transition hover:text-brand-300"
               >
                 {
                   siteConfig.whatsappDisplay
@@ -141,7 +140,7 @@ export function Footer() {
 
               <a
                 href={`mailto:${siteConfig.email}`}
-                className="transition hover:text-teal-300"
+                className="transition hover:text-brand-300"
               >
                 {
                   siteConfig.email
@@ -154,7 +153,7 @@ export function Footer() {
                 }
                 target="_blank"
                 rel="noreferrer"
-                className="transition hover:text-teal-300"
+                className="transition hover:text-brand-300"
               >
                 TikTok{" "}
                 {
@@ -188,7 +187,7 @@ export function Footer() {
             </Link>
           </div>
 
-          <p className="max-w-4xl text-xs leading-6 text-slate-500">
+          <p className="max-w-4xl text-xs leading-6 text-slate-400">
             Informasi layanan,
             cakupan pekerjaan,
             harga, dan ketentuan
@@ -200,7 +199,7 @@ export function Footer() {
             institusi.
           </p>
 
-          <p className="text-xs text-slate-600">
+          <p className="text-xs text-slate-400">
             ©{" "}
             {new Date().getFullYear()}{" "}
             {siteConfig.brandName}.

@@ -1,8 +1,50 @@
 @import "tailwindcss";
 
+@theme inline {
+  --font-sans:
+    var(--font-jakarta), ui-sans-serif, system-ui, -apple-system,
+    "Segoe UI", sans-serif;
+}
+
+@theme static {
+  /*
+   * Palet: satu keluarga biru tua, satu aksen kuning.
+   * Kuning hanya untuk tombol utama dan penanda.
+   */
+  --color-navy: #143573;
+  --color-ground: #eff4fb;
+  --color-mist: #dde8f7;
+  --color-sun: #ffd23f;
+
+  --color-brand-50: #f0f5fd;
+  --color-brand-100: #dfe9fa;
+  --color-brand-200: #c3d6f5;
+  --color-brand-300: #98b9ec;
+  --color-brand-400: #6493de;
+  --color-brand-500: #3a70cb;
+  --color-brand-600: #2557ae;
+  --color-brand-700: #1c458f;
+  --color-brand-800: #143573;
+  --color-brand-900: #0f2754;
+  --color-brand-950: #0a1a3c;
+
+  /* Netral dibuat sedikit biru agar menyatu dengan latar. */
+  --color-slate-50: #f5f8fc;
+  --color-slate-100: #e9eff7;
+  --color-slate-200: #d6e0ed;
+  --color-slate-300: #b8c5d8;
+  --color-slate-400: #8593ab;
+  --color-slate-500: #56647d;
+  --color-slate-600: #445169;
+  --color-slate-700: #303d55;
+  --color-slate-800: #1d2a44;
+  --color-slate-900: #0f2754;
+  --color-slate-950: #0a1a3c;
+}
+
 :root {
-  --background: #ffffff;
-  --foreground: #172033;
+  --background: #eff4fb;
+  --foreground: #0a1a3c;
 }
 
 * {
@@ -11,26 +53,25 @@
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 8.5rem;
+  scroll-padding-top: 5rem;
   max-width: 100%;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 body {
   margin: 0;
   min-width: 320px;
   max-width: 100%;
-  overflow-x: hidden;
-  background: var(--background);
+  overflow-x: clip;
+  background-color: var(--background);
+  /* Garis tipis seperti buku kotak. */
+  background-image:
+    linear-gradient(rgb(20 53 115 / 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(20 53 115 / 0.05) 1px, transparent 1px);
+  background-size: 34px 34px;
   color: var(--foreground);
   font-family:
-    Inter,
-    ui-sans-serif,
-    system-ui,
-    -apple-system,
-    BlinkMacSystemFont,
-    "Segoe UI",
-    sans-serif;
+    var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
 }
 
 main {
@@ -55,6 +96,12 @@ svg,
 video,
 canvas {
   max-width: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }
 
 ::selection {
@@ -464,4 +511,139 @@ canvas {
 .moodle-result select,
 .moodle-result textarea {
   font-family: Arial, Helvetica, sans-serif;
+}
+
+/* ==================================================
+   ANIMASI
+   ================================================== */
+
+@theme {
+  --animate-swap: swap 420ms cubic-bezier(0.16, 1, 0.3, 1);
+
+  @keyframes swap {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+  }
+}
+
+.hero-word {
+  display: inline-block;
+  overflow: clip;
+  padding: 0.06em 0.05em 0.16em 0;
+  margin-bottom: -0.2em;
+}
+
+.hero-word > span {
+  display: inline-block;
+  animation: hero-rise 900ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+@keyframes hero-rise {
+  from {
+    transform: translateY(110%) rotate(5deg);
+  }
+}
+
+.marquee-track {
+  animation: marquee 60s linear infinite;
+}
+
+.marquee:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.carousel {
+  overflow-x: clip;
+  mask-image: linear-gradient(
+    90deg,
+    transparent,
+    #000 3%,
+    #000 97%,
+    transparent
+  );
+}
+
+.carousel-track {
+  animation: marquee var(--carousel-duration, 60s) linear infinite paused;
+}
+
+.carousel-track[data-running="true"] {
+  animation-play-state: running;
+}
+
+@media (hover: hover) {
+  .carousel:hover .carousel-track {
+    animation-play-state: paused;
+  }
+}
+
+.carousel:has(:focus-visible) .carousel-track {
+  animation-play-state: paused;
+}
+
+.tilt-card {
+  transform: perspective(1100px) rotateX(var(--tilt-x, 0deg))
+    rotateY(var(--tilt-y, 0deg));
+  transition: transform 260ms ease-out;
+}
+
+/* Kartu paket saling menumpuk saat digulir, hanya bila layarnya cukup tinggi. */
+@media (min-width: 1024px) and (min-height: 720px) {
+  .stack-card {
+    position: sticky;
+    top: calc(6.5rem + var(--stack) * 0.9rem);
+  }
+}
+
+@supports (interpolate-size: allow-keywords) {
+  .faq-item {
+    interpolate-size: allow-keywords;
+  }
+
+  .faq-item::details-content {
+    height: 0;
+    overflow: clip;
+    transition:
+      height 320ms cubic-bezier(0.16, 1, 0.3, 1),
+      content-visibility 320ms allow-discrete;
+  }
+
+  .faq-item[open]::details-content {
+    height: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+  }
+
+  .marquee,
+  .carousel {
+    overflow-x: auto;
+  }
+
+  .carousel {
+    mask-image: none;
+  }
+
+  .carousel-copy[aria-hidden="true"] {
+    display: none;
+  }
+
+  .tilt-card {
+    transform: none;
+  }
 }

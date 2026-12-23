@@ -253,38 +253,36 @@ export default function TutonPage() {
     )}`;
 
   return (
-    <main className="overflow-hidden bg-white">
+    <main className="overflow-hidden">
       {/* HERO */}
-      <section className="relative overflow-hidden bg-slate-950">
-        <div className="pointer-events-none absolute -left-40 -top-20 h-96 w-96 rounded-full bg-teal-500/10 blur-[110px]" />
+      <section className="relative overflow-hidden bg-navy">
 
-        <div className="pointer-events-none absolute -right-40 bottom-0 h-96 w-96 rounded-full bg-sky-500/10 blur-[110px]" />
 
         <div className="relative mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 sm:py-20 lg:grid-cols-[1.05fr_.95fr] lg:items-center lg:px-8 lg:py-24">
           <Reveal direction="right">
             <div>
               <Link
                 href="/"
-                className="text-sm font-bold text-slate-400 transition hover:text-white"
+                className="text-sm font-bold text-brand-50/80 transition hover:text-white"
               >
                 ← Beranda
               </Link>
 
-              <div className="mt-7 inline-flex items-center gap-2 rounded-full border border-teal-400/20 bg-teal-400/10 px-3.5 py-2 text-xs font-black uppercase tracking-[0.12em] text-teal-300">
+              <div className="mt-7 flex w-fit items-center gap-2 font-semibold text-sun">
                 <GraduationCap className="h-4 w-4" />
 
                 Jasa Pengerjaan Tuton UT
               </div>
 
-              <h1 className="mt-5 max-w-4xl text-4xl font-black leading-[1.05] tracking-[-0.055em] text-white sm:text-5xl lg:text-[4rem]">
+              <h1 className="mt-5 max-w-4xl text-4xl font-black leading-[1.05] tracking-[-0.045em] text-white sm:text-5xl lg:text-[4rem]">
                 Tuton satu semester
-                <span className="text-teal-300">
+                <span>
                   {" "}
                   lebih tertata dan terarah.
                 </span>
               </h1>
 
-              <p className="mt-6 max-w-2xl text-base leading-8 text-slate-300 sm:text-lg">
+              <p className="mt-6 max-w-2xl text-base leading-8 text-brand-50/90 sm:text-lg">
                 Jasa Pengerjaan Jawaban Diskusi dan Tugas,
                 konsultasi materi, pengingat jadwal,
                 penyuntingan, serta revisi selama
@@ -296,7 +294,7 @@ export default function TutonPage() {
                   href={whatsappHref}
                   target="_blank"
                   rel="noreferrer"
-                  className="group inline-flex min-h-14 items-center justify-center gap-2 rounded-2xl bg-emerald-500 px-6 py-3.5 font-black text-slate-950 shadow-lg shadow-emerald-900/20 transition duration-300 hover:-translate-y-1 hover:bg-emerald-400 hover:shadow-xl"
+                  className="group inline-flex min-h-14 items-center justify-center gap-2 rounded-2xl bg-sun px-6 py-3.5 font-bold text-slate-950 transition duration-200 hover:bg-white"
                 >
                   <MessageCircle className="h-5 w-5 transition-transform group-hover:scale-110" />
 
@@ -313,21 +311,21 @@ export default function TutonPage() {
                 </a>
               </div>
 
-              <div className="mt-8 flex flex-wrap gap-x-5 gap-y-3 text-sm font-bold text-slate-300">
+              <div className="mt-8 flex flex-wrap gap-x-5 gap-y-3 text-sm font-semibold text-brand-50/90">
                 <span className="inline-flex items-center gap-2">
-                  <CheckCircle2 className="h-4 w-4 text-teal-400" />
+                  <CheckCircle2 className="h-4 w-4 text-sun" />
 
                   Diskusi Sesi 1, 2, 4, 6, 8
                 </span>
 
                 <span className="inline-flex items-center gap-2">
-                  <CheckCircle2 className="h-4 w-4 text-teal-400" />
+                  <CheckCircle2 className="h-4 w-4 text-sun" />
 
                   Tugas Sesi 3, 5, 7
                 </span>
 
                 <span className="inline-flex items-center gap-2">
-                  <CheckCircle2 className="h-4 w-4 text-teal-400" />
+                  <CheckCircle2 className="h-4 w-4 text-sun" />
 
                   Maks.{" "}
                   {featuredService.maxCredits ??
@@ -342,23 +340,23 @@ export default function TutonPage() {
           <Reveal
             direction="left"
             delay={120}
+            tilt
           >
             <div className="group relative">
-              <div className="absolute -inset-3 rounded-[2.3rem] bg-gradient-to-br from-teal-400/20 via-cyan-400/10 to-transparent opacity-70 blur-2xl transition duration-700 group-hover:opacity-100" />
 
               <div className="relative overflow-hidden rounded-[2rem] bg-white shadow-2xl transition duration-500 group-hover:-translate-y-1">
-                <div className="flex items-center justify-between gap-3 bg-slate-900 px-5 py-3">
-                  <span className="text-xs font-black uppercase tracking-[0.1em] text-teal-300">
+                <div className="flex items-center justify-between gap-3 bg-sun px-5 py-3">
+                  <span className="font-bold text-slate-950">
                     Promo {discount}%
                   </span>
 
-                  <span className="text-xs font-bold text-slate-400">
+                  <span className="text-sm font-semibold text-slate-900">
                     Layanan 1 Semester
                   </span>
                 </div>
 
                 <div className="p-5 sm:p-7">
-                  <p className="text-xs font-black uppercase tracking-[0.12em] text-teal-700">
+                  <p className="font-semibold text-brand-700">
                     Paket Utama
                   </p>
 
@@ -379,13 +377,13 @@ export default function TutonPage() {
                     </p>
 
                     <div className="mt-1 flex flex-wrap items-end gap-2">
-                      <p className="text-3xl font-black tracking-[-0.045em] text-slate-950 sm:text-4xl">
+                      <p className="text-[2rem] font-extrabold leading-[1.08] tracking-[-0.035em] text-slate-950 sm:text-5xl">
                         {formatPrice(
                           featuredService.promoPrice,
                         )}
                       </p>
 
-                      <span className="mb-1 rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-black text-emerald-700">
+                      <span className="mb-1 rounded-full bg-brand-100 px-2.5 py-1 text-xs font-black text-brand-700">
                         Hemat {discount}%
                       </span>
                     </div>
@@ -400,7 +398,7 @@ export default function TutonPage() {
                             key={benefit}
                             className="flex items-start gap-3 text-sm font-semibold leading-6 text-slate-700"
                           >
-                            <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-emerald-100 text-emerald-700">
+                            <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-brand-100 text-brand-700">
                               <Check className="h-3 w-3" />
                             </span>
 
@@ -414,7 +412,7 @@ export default function TutonPage() {
                     href={whatsappHref}
                     target="_blank"
                     rel="noreferrer"
-                    className="group/button mt-6 inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-xl bg-slate-950 px-5 py-3.5 text-center font-black text-white transition duration-300 hover:bg-teal-700"
+                    className="group/button mt-6 inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-xl bg-navy px-5 py-3.5 text-center font-black text-white transition duration-300 hover:bg-slate-950"
                   >
                     Ambil Paket Promo
 
@@ -428,7 +426,7 @@ export default function TutonPage() {
       </section>
 
       {/* QUICK TRUST */}
-      <section className="border-b border-slate-200 bg-white">
+      <section className="">
         <div className="mx-auto grid max-w-7xl grid-cols-2 gap-3 px-4 py-7 sm:px-6 lg:grid-cols-4 lg:px-8">
           {[
             {
@@ -460,7 +458,7 @@ export default function TutonPage() {
                 key={item.label}
                 delay={index * 60}
               >
-                <div className="h-full rounded-2xl border border-slate-200 bg-slate-50 p-4 text-center transition duration-300 hover:-translate-y-1 hover:border-teal-200 hover:bg-white hover:shadow-md">
+                <div className="h-full rounded-2xl border border-slate-200 bg-white p-4 text-center transition duration-300 hover:-translate-y-1 hover:border-brand-200 hover:bg-white hover:shadow-md">
                   <p className="text-2xl font-black tracking-[-0.04em] text-slate-950">
                     {item.value}
                   </p>
@@ -478,16 +476,16 @@ export default function TutonPage() {
       {/* PACKAGE DETAILS */}
       <section
         id="detail-paket"
-        className="scroll-mt-24 bg-slate-50"
+        className="scroll-mt-24 bg-mist"
       >
         <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
           <Reveal>
             <div className="max-w-2xl">
-              <p className="text-xs font-black uppercase tracking-[0.14em] text-teal-700">
+              <p className="font-semibold text-brand-700">
                 Cakupan Layanan
               </p>
 
-              <h2 className="mt-3 text-3xl font-black tracking-[-0.045em] text-slate-950 sm:text-4xl">
+              <h2 className="mt-3 text-[2rem] font-extrabold leading-[1.08] tracking-[-0.035em] text-slate-950 sm:text-5xl">
                 Apa saja yang kamu dapatkan?
               </h2>
 
@@ -506,8 +504,8 @@ export default function TutonPage() {
                   key={benefit}
                   delay={index * 60}
                 >
-                  <article className="group flex h-full items-start gap-3 rounded-2xl border border-slate-200 bg-white p-4 transition duration-300 hover:-translate-y-1 hover:border-teal-200 hover:shadow-lg">
-                    <span className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full bg-teal-50 text-teal-700 transition duration-300 group-hover:scale-110">
+                  <article className="group flex h-full items-start gap-3 rounded-2xl border border-slate-200 bg-white p-4 transition duration-300 hover:-translate-y-1 hover:border-brand-200 hover:shadow-lg">
+                    <span className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full bg-brand-50 text-brand-700 transition duration-300 group-hover:scale-110">
                       <Check className="h-4 w-4" />
                     </span>
 
@@ -521,16 +519,16 @@ export default function TutonPage() {
           </div>
 
           <Reveal delay={160}>
-            <div className="mt-6 rounded-2xl border border-amber-100 bg-amber-50 p-5">
+            <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-5">
               <div className="flex items-start gap-3">
-                <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-amber-700" />
+                <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-brand-700" />
 
                 <div>
-                  <p className="font-black text-amber-950">
+                  <p className="font-black text-slate-950">
                     Batas tanggung jawab layanan
                   </p>
 
-                  <p className="mt-2 text-sm leading-7 text-amber-900/80">
+                  <p className="mt-2 text-sm leading-7 text-slate-600">
                     Mahasiswa tetap melakukan absensi,
                     aktivitas langsung, pemeriksaan akhir,
                     penyesuaian isi, dan pengumpulan tugas
@@ -545,15 +543,15 @@ export default function TutonPage() {
       </section>
 
       {/* SESSION MAP */}
-      <section className="bg-white">
+      <section className="">
         <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
           <Reveal>
             <div className="mx-auto max-w-3xl text-center">
-              <p className="text-xs font-black uppercase tracking-[0.14em] text-teal-700">
+              <p className="font-semibold text-brand-700">
                 Peta Sesi
               </p>
 
-              <h2 className="mt-3 text-3xl font-black tracking-[-0.045em] text-slate-950 sm:text-4xl">
+              <h2 className="mt-3 text-[2rem] font-extrabold leading-[1.08] tracking-[-0.035em] text-slate-950 sm:text-5xl">
                 Pola aktivitas Tuton Sesi 1–8.
               </h2>
 
@@ -571,8 +569,8 @@ export default function TutonPage() {
                   key={item.session}
                   delay={index * 55}
                 >
-                  <article className="group flex items-center gap-4 rounded-2xl border border-slate-200 bg-slate-50 p-4 transition duration-300 hover:-translate-y-0.5 hover:border-teal-200 hover:bg-white hover:shadow-md">
-                    <div className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-slate-950 text-lg font-black text-white transition duration-300 group-hover:bg-teal-700">
+                  <article className="group flex items-center gap-4 rounded-2xl border border-slate-200 bg-white p-4 transition duration-300 hover:-translate-y-0.5 hover:border-brand-200 hover:bg-white hover:shadow-md">
+                    <div className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-slate-950 text-lg font-black text-white transition duration-300 group-hover:bg-slate-950">
                       {item.session}
                     </div>
 
@@ -594,15 +592,15 @@ export default function TutonPage() {
       </section>
 
       {/* ADVANTAGES */}
-      <section className="bg-slate-50">
+      <section className="bg-mist">
         <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
           <Reveal>
             <div className="max-w-2xl">
-              <p className="text-xs font-black uppercase tracking-[0.14em] text-teal-700">
+              <p className="font-semibold text-brand-700">
                 Keunggulan Layanan
               </p>
 
-              <h2 className="mt-3 text-3xl font-black tracking-[-0.045em] text-slate-950">
+              <h2 className="mt-3 text-[2rem] font-extrabold leading-[1.08] tracking-[-0.035em] text-slate-950 sm:text-5xl">
                 Lebih terorganisasi selama satu semester.
               </h2>
             </div>
@@ -622,8 +620,8 @@ export default function TutonPage() {
                     key={item.title}
                     delay={index * 80}
                   >
-                    <article className="group h-full rounded-[1.5rem] border border-slate-200 bg-white p-5 transition duration-300 hover:-translate-y-1 hover:border-teal-200 hover:shadow-lg">
-                      <div className="grid h-11 w-11 place-items-center rounded-xl bg-teal-50 text-teal-700 transition duration-300 group-hover:rotate-3 group-hover:scale-110">
+                    <article className="group h-full rounded-[1.5rem] border border-slate-200 bg-white p-5 transition duration-300 hover:-translate-y-1 hover:border-brand-200 hover:shadow-lg">
+                      <div className="grid h-11 w-11 place-items-center rounded-xl bg-brand-50 text-brand-700 transition duration-300 group-hover:rotate-3 group-hover:scale-110">
                         <Icon className="h-5 w-5" />
                       </div>
 
@@ -642,7 +640,7 @@ export default function TutonPage() {
           </div>
 
           <Reveal delay={180}>
-            <div className="mt-6 rounded-2xl border border-teal-100 bg-teal-50 p-5">
+            <div className="mt-6 rounded-2xl border border-brand-100 bg-brand-50 p-5">
               <p className="font-black text-slate-950">
                 Tentang hasil akademik
               </p>
@@ -660,15 +658,15 @@ export default function TutonPage() {
       </section>
 
       {/* SINGLE PACKAGES */}
-      <section className="bg-white">
+      <section className="">
         <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
           <Reveal>
             <div className="max-w-2xl">
-              <p className="text-xs font-black uppercase tracking-[0.14em] text-teal-700">
+              <p className="font-semibold text-brand-700">
                 Paket Satuan
               </p>
 
-              <h2 className="mt-3 text-3xl font-black tracking-[-0.045em] text-slate-950">
+              <h2 className="mt-3 text-[2rem] font-extrabold leading-[1.08] tracking-[-0.035em] text-slate-950 sm:text-5xl">
                 Hanya membutuhkan satu sesi?
               </h2>
 
@@ -709,10 +707,10 @@ export default function TutonPage() {
                     key={service.id}
                     delay={index * 100}
                   >
-                    <article className="group flex h-full flex-col rounded-[1.5rem] border border-slate-200 bg-slate-50 p-5 transition duration-300 hover:-translate-y-1 hover:border-teal-200 hover:bg-white hover:shadow-lg sm:p-6">
+                    <article className="group flex h-full flex-col rounded-[1.5rem] border border-slate-200 bg-white p-5 transition duration-300 hover:-translate-y-1 hover:border-brand-200 hover:bg-white hover:shadow-lg sm:p-6">
                       <div className="flex items-start justify-between gap-4">
                         <div className="min-w-0">
-                          <p className="text-xs font-black uppercase tracking-[0.1em] text-teal-700">
+                          <p className="text-xs font-black uppercase tracking-[0.1em] text-brand-700">
                             Paket Satuan
                           </p>
 
@@ -739,7 +737,7 @@ export default function TutonPage() {
                               key={feature}
                               className="flex items-start gap-2.5"
                             >
-                              <Check className="mt-0.5 h-4 w-4 shrink-0 text-teal-700" />
+                              <Check className="mt-0.5 h-4 w-4 shrink-0 text-brand-700" />
 
                               <span className="text-sm leading-5 text-slate-600">
                                 {feature}
@@ -756,7 +754,7 @@ export default function TutonPage() {
                           }
                           target="_blank"
                           rel="noreferrer"
-                          className="group/button inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-center text-sm font-black text-slate-950 transition duration-300 hover:border-teal-300 hover:bg-teal-50"
+                          className="group/button inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-center text-sm font-black text-slate-950 transition duration-300 hover:border-brand-300 hover:bg-brand-50"
                         >
                           Konsultasi Paket
 
@@ -773,22 +771,23 @@ export default function TutonPage() {
       </section>
 
       {/* TESTIMONIAL */}
-      <section className="bg-slate-50">
+      <section className="bg-mist">
         <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
           <Reveal>
             <div className="mx-auto max-w-3xl text-center">
-              <p className="text-xs font-black uppercase tracking-[0.14em] text-teal-700">
-                Bukti Hasil
+              <p className="font-semibold text-brand-700">
+                Contoh Tampilan
               </p>
 
-              <h2 className="mt-3 text-3xl font-black tracking-[-0.045em] text-slate-950 sm:text-4xl">
-                Lihat hasil mahasiswa sebelumnya.
+              <h2 className="mt-3 text-[2rem] font-extrabold leading-[1.08] tracking-[-0.035em] text-slate-950 sm:text-5xl">
+                Contoh tampilan nilai Tuton.
               </h2>
 
               <p className="mt-4 leading-7 text-slate-600">
-                Gunakan pencarian untuk melihat bukti
-                berdasarkan program studi, semester,
-                atau mata kuliah.
+                Cari berdasarkan program studi,
+                semester, atau mata kuliah. Data
+                simulasi untuk pratinjau tampilan,
+                bukan nilai pelanggan nyata.
               </p>
             </div>
           </Reveal>
@@ -797,23 +796,22 @@ export default function TutonPage() {
             delay={120}
             className="mt-10"
           >
-            <GradeTestimonials />
+            <GradeTestimonials mode="preview" />
           </Reveal>
         </div>
       </section>
 
       {/* FINAL CTA */}
-      <section className="bg-white px-4 py-14 sm:px-6 sm:py-20">
+      <section className=" px-4 py-14 sm:px-6 sm:py-20">
         <Reveal>
-          <div className="group relative mx-auto max-w-7xl overflow-hidden rounded-[2rem] bg-gradient-to-br from-teal-700 to-slate-950 px-6 py-10 sm:px-10 sm:py-12 lg:flex lg:items-center lg:justify-between lg:gap-10">
-            <div className="pointer-events-none absolute -right-20 -top-20 h-60 w-60 rounded-full bg-teal-300/10 blur-3xl transition duration-700 group-hover:scale-125" />
+          <div className="group relative mx-auto max-w-7xl overflow-hidden rounded-[2rem] bg-navy px-6 py-10 sm:px-10 sm:py-12 lg:flex lg:items-center lg:justify-between lg:gap-10">
 
             <div className="relative max-w-2xl">
-              <p className="text-xs font-black uppercase tracking-[0.14em] text-teal-200">
+              <p className="font-semibold text-brand-200">
                 Promo {discount}%
               </p>
 
-              <h2 className="mt-3 text-3xl font-black tracking-[-0.045em] text-white sm:text-4xl">
+              <h2 className="mt-3 text-[2rem] font-extrabold leading-[1.08] tracking-[-0.035em] text-white sm:text-5xl">
                 Paket satu semester{" "}
                 {formatPrice(
                   featuredService.promoPrice,
@@ -821,13 +819,13 @@ export default function TutonPage() {
                 .
               </h2>
 
-              <p className="mt-4 leading-7 text-teal-50/80">
+              <p className="mt-4 leading-7 text-brand-50/80">
                 Kirim daftar mata kuliah, jumlah SKS,
                 instruksi, dan deadline untuk diperiksa
                 sebelum layanan dikonfirmasi.
               </p>
 
-              <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm font-bold text-teal-50">
+              <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm font-bold text-brand-50">
                 <span className="inline-flex items-center gap-2">
                   <Clock3 className="h-4 w-4" />
 
@@ -855,7 +853,7 @@ export default function TutonPage() {
               href={whatsappHref}
               target="_blank"
               rel="noreferrer"
-              className="relative mt-8 inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl bg-white px-6 py-3.5 font-black text-slate-950 shadow-lg transition duration-300 hover:-translate-y-1 hover:bg-teal-50 hover:shadow-xl lg:mt-0 lg:w-auto"
+              className="relative mt-8 inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl bg-sun px-6 py-3.5 font-bold text-slate-950 transition duration-200 hover:bg-white lg:mt-0 lg:w-auto"
             >
               <MessageCircle className="h-5 w-5" />
 

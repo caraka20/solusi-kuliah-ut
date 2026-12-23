@@ -63,7 +63,7 @@ export const siteConfig = {
         "50+",
 
       label:
-        "Bukti nilai Tuton",
+        "Contoh tampilan nilai",
     },
 
     {

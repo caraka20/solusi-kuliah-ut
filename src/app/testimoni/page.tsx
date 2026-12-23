@@ -10,7 +10,7 @@ import { getMetopenResults } from "@/lib/metopen-results";
 export const metadata: Metadata = {
   title: "Testimoni",
   description:
-    "Bukti nilai Tuton, hasil KARIL, Metode Penelitian, dan chat pelanggan Solusi Kuliah UT.",
+    "Contoh tampilan nilai Tuton, hasil KARIL, Metode Penelitian, dan chat pelanggan Solusi Kuliah UT.",
 };
 
 export default async function TestimonialsPage() {
@@ -27,22 +27,22 @@ export default async function TestimonialsPage() {
   return (
     <>
       {/* Testimoni nilai Tuton */}
-      <section className="bg-slate-50 py-14 sm:py-20">
+      <section className="bg-mist py-14 sm:py-20">
         <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
           <SectionHeading
-            eyebrow="Testimoni nilai"
-            title="Bukti hasil Tuton dari berbagai program studi."
-            description="Cari mata kuliah atau pilih program studi, semester, dan periode untuk melihat hasil yang relevan."
+            eyebrow="Contoh tampilan nilai"
+            title="Contoh tampilan nilai Tuton per program studi."
+            description="Cari mata kuliah atau pilih program studi dan semester. Data simulasi untuk pratinjau tampilan, bukan nilai pelanggan nyata."
           />
 
           <div className="mt-10">
-            <GradeTestimonials />
+            <GradeTestimonials mode="preview" />
           </div>
         </div>
       </section>
 
       {/* KARIL, Metopen, dan chat pelanggan */}
-      <section className="bg-white py-16 sm:py-20">
+      <section className=" py-16 sm:py-20">
         <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
           <SectionHeading
             eyebrow="Bukti lainnya"

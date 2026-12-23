@@ -51,7 +51,7 @@ export default async function AdminPage() {
       <div className="mx-auto max-w-6xl">
         <header className="flex flex-col gap-5 rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:p-8">
           <div>
-            <div className="flex items-center gap-2 text-teal-700">
+            <div className="flex items-center gap-2 text-brand-700">
               <ShieldCheck className="h-5 w-5" />
               <span className="text-xs font-black uppercase tracking-[0.14em]">Admin terverifikasi</span>
             </div>
@@ -70,7 +70,7 @@ export default async function AdminPage() {
 
         <section className="mt-6 rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
           <div className="flex items-start gap-4">
-            <div className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-teal-50 text-teal-700">
+            <div className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-brand-50 text-brand-700">
               <Images className="h-6 w-6" />
             </div>
 
@@ -79,7 +79,7 @@ export default async function AdminPage() {
               <p className="mt-2 max-w-3xl leading-7 text-slate-600">
                 Upload satu atau banyak screenshot chat sekaligus. Gambar dioptimalkan dan langsung disimpan ke database.
               </p>
-              <div className="mt-3 inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-black text-emerald-700">
+              <div className="mt-3 inline-flex items-center gap-2 rounded-full bg-brand-50 px-3 py-1.5 text-xs font-black text-brand-700">
                 <Database className="h-4 w-4" />
                 Tanpa redeploy
               </div>
@@ -102,7 +102,7 @@ export default async function AdminPage() {
               <p className="mt-2 max-w-3xl leading-7 text-slate-600">
                 Upload screenshot hasil UAS. Data masuk ke SQLite yang sama dan langsung tampil pada tab Nilai UAS di bagian bukti hasil.
               </p>
-              <div className="mt-3 inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-black text-emerald-700">
+              <div className="mt-3 inline-flex items-center gap-2 rounded-full bg-brand-50 px-3 py-1.5 text-xs font-black text-brand-700">
                 <Database className="h-4 w-4" />
                 Langsung tampil tanpa redeploy
               </div>

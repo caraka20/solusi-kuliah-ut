@@ -116,38 +116,36 @@ export default async function KarilPage() {
     )}`;
 
   return (
-    <main className="overflow-hidden bg-white">
+    <main className="overflow-hidden">
       {/* HERO */}
-      <section className="relative overflow-hidden bg-slate-950">
-        <div className="pointer-events-none absolute -left-40 top-0 h-96 w-96 rounded-full bg-teal-500/10 blur-[110px]" />
+      <section className="relative overflow-hidden bg-navy">
 
-        <div className="pointer-events-none absolute -right-40 bottom-0 h-96 w-96 rounded-full bg-sky-500/10 blur-[110px]" />
 
         <div className="relative mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 sm:py-20 lg:grid-cols-[1.05fr_.95fr] lg:items-center lg:px-8 lg:py-24">
           <Reveal direction="right">
             <div>
               <Link
                 href="/"
-                className="inline-flex items-center gap-2 text-sm font-bold text-slate-400 transition hover:text-white"
+                className="inline-flex items-center gap-2 text-sm font-bold text-brand-50/80 transition hover:text-white"
               >
                 ← Beranda
               </Link>
 
-              <div className="mt-7 inline-flex items-center gap-2 rounded-full border border-teal-400/20 bg-teal-400/10 px-3.5 py-2 text-xs font-black uppercase tracking-[0.12em] text-teal-300">
+              <div className="mt-7 flex w-fit items-center gap-2 font-semibold text-sun">
                 <FileText className="h-4 w-4" />
 
                 {service.eyebrow}
               </div>
 
-              <h1 className="mt-5 max-w-4xl text-4xl font-black leading-[1.05] tracking-[-0.055em] text-white sm:text-5xl lg:text-[4rem]">
+              <h1 className="mt-5 max-w-4xl text-4xl font-black leading-[1.05] tracking-[-0.045em] text-white sm:text-5xl lg:text-[4rem]">
                 {service.name}
-                <span className="text-teal-300">
+                <span>
                   {" "}
                   dari judul sampai daftar pustaka.
                 </span>
               </h1>
 
-              <p className="mt-6 max-w-2xl text-base leading-8 text-slate-300 sm:text-lg">
+              <p className="mt-6 max-w-2xl text-base leading-8 text-brand-50/90 sm:text-lg">
                 {service.description}
               </p>
 
@@ -156,7 +154,7 @@ export default async function KarilPage() {
                   href={whatsappHref}
                   target="_blank"
                   rel="noreferrer"
-                  className="group inline-flex min-h-14 items-center justify-center gap-2 rounded-2xl bg-emerald-500 px-6 py-3.5 font-black text-slate-950 shadow-lg shadow-emerald-900/20 transition duration-300 hover:-translate-y-1 hover:bg-emerald-400 hover:shadow-xl"
+                  className="group inline-flex min-h-14 items-center justify-center gap-2 rounded-2xl bg-sun px-6 py-3.5 font-bold text-slate-950 transition duration-200 hover:bg-white"
                 >
                   <MessageCircle className="h-5 w-5 transition-transform group-hover:scale-110" />
 
@@ -173,7 +171,7 @@ export default async function KarilPage() {
                 </a>
               </div>
 
-              <div className="mt-8 flex flex-wrap gap-x-5 gap-y-3 text-sm font-bold text-slate-300">
+              <div className="mt-8 flex flex-wrap gap-x-5 gap-y-3 text-sm font-semibold text-brand-50/90">
                 {service.features
                   .slice(0, 4)
                   .map(
@@ -182,7 +180,7 @@ export default async function KarilPage() {
                         key={feature}
                         className="inline-flex items-center gap-2"
                       >
-                        <CheckCircle2 className="h-4 w-4 shrink-0 text-teal-400" />
+                        <CheckCircle2 className="h-4 w-4 shrink-0 text-sun" />
 
                         {feature}
                       </span>
@@ -196,25 +194,25 @@ export default async function KarilPage() {
           <Reveal
             direction="left"
             delay={120}
+            tilt
           >
             <div className="group relative">
-              <div className="absolute -inset-3 rounded-[2.3rem] bg-gradient-to-br from-teal-400/20 via-cyan-400/10 to-transparent opacity-70 blur-2xl transition duration-700 group-hover:opacity-100" />
 
               <div className="relative overflow-hidden rounded-[2rem] bg-white shadow-2xl transition duration-500 group-hover:-translate-y-1">
-                <div className="flex items-center justify-between gap-3 bg-slate-900 px-5 py-3">
-                  <span className="text-xs font-black uppercase tracking-[0.1em] text-teal-300">
+                <div className="flex items-center justify-between gap-3 bg-sun px-5 py-3">
+                  <span className="font-bold text-slate-950">
                     Promo {discount}%
                   </span>
 
                   {service.quota && (
-                    <span className="text-xs font-bold text-slate-400">
+                    <span className="text-sm font-semibold text-slate-900">
                       Kuota {service.quota}
                     </span>
                   )}
                 </div>
 
                 <div className="p-5 sm:p-7">
-                  <p className="text-xs font-black uppercase tracking-[0.12em] text-teal-700">
+                  <p className="font-semibold text-brand-700">
                     Paket KARIL
                   </p>
 
@@ -237,21 +235,21 @@ export default async function KarilPage() {
                     </p>
 
                     <div className="mt-1 flex flex-wrap items-end gap-2">
-                      <p className="text-3xl font-black tracking-[-0.045em] text-slate-950 sm:text-4xl">
+                      <p className="text-[2rem] font-extrabold leading-[1.08] tracking-[-0.035em] text-slate-950 sm:text-5xl">
                         {formatPrice(
                           service.promoPrice,
                         )}
                       </p>
 
                       {discount > 0 && (
-                        <span className="mb-1 rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-black text-emerald-700">
+                        <span className="mb-1 rounded-full bg-brand-100 px-2.5 py-1 text-xs font-black text-brand-700">
                           Hemat {discount}%
                         </span>
                       )}
                     </div>
 
                     {saving > 0 && (
-                      <p className="mt-2 text-xs font-bold text-teal-700">
+                      <p className="mt-2 text-xs font-bold text-brand-700">
                         Hemat{" "}
                         {formatPrice(
                           saving,
@@ -271,7 +269,7 @@ export default async function KarilPage() {
                             key={feature}
                             className="flex items-start gap-3 text-sm font-semibold leading-6 text-slate-700"
                           >
-                            <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-emerald-100 text-emerald-700">
+                            <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-brand-100 text-brand-700">
                               <Check className="h-3 w-3" />
                             </span>
 
@@ -285,7 +283,7 @@ export default async function KarilPage() {
                     href={whatsappHref}
                     target="_blank"
                     rel="noreferrer"
-                    className="group/button mt-6 inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-xl bg-slate-950 px-5 py-3.5 text-center font-black text-white transition duration-300 hover:bg-teal-700"
+                    className="group/button mt-6 inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-xl bg-navy px-5 py-3.5 text-center font-black text-white transition duration-300 hover:bg-slate-950"
                   >
                     Ambil Paket Promo
 
@@ -299,10 +297,10 @@ export default async function KarilPage() {
       </section>
 
       {/* QUICK INFORMATION */}
-      <section className="border-b border-slate-200 bg-white">
+      <section className="">
         <div className="mx-auto grid max-w-7xl grid-cols-2 gap-3 px-4 py-7 sm:px-6 lg:grid-cols-4 lg:px-8">
           <Reveal>
-            <div className="h-full rounded-2xl border border-slate-200 bg-slate-50 p-4 text-center transition duration-300 hover:-translate-y-1 hover:border-teal-200 hover:bg-white hover:shadow-md">
+            <div className="h-full rounded-2xl border border-slate-200 bg-white p-4 text-center transition duration-300 hover:-translate-y-1 hover:border-brand-200 hover:bg-white hover:shadow-md">
               <p className="text-2xl font-black tracking-[-0.04em] text-slate-950">
                 {discount}%
               </p>
@@ -314,7 +312,7 @@ export default async function KarilPage() {
           </Reveal>
 
           <Reveal delay={60}>
-            <div className="h-full rounded-2xl border border-slate-200 bg-slate-50 p-4 text-center transition duration-300 hover:-translate-y-1 hover:border-teal-200 hover:bg-white hover:shadow-md">
+            <div className="h-full rounded-2xl border border-slate-200 bg-white p-4 text-center transition duration-300 hover:-translate-y-1 hover:border-brand-200 hover:bg-white hover:shadow-md">
               <p className="text-2xl font-black tracking-[-0.04em] text-slate-950">
                 {service.features.length}
               </p>
@@ -326,7 +324,7 @@ export default async function KarilPage() {
           </Reveal>
 
           <Reveal delay={120}>
-            <div className="h-full rounded-2xl border border-slate-200 bg-slate-50 p-4 text-center transition duration-300 hover:-translate-y-1 hover:border-teal-200 hover:bg-white hover:shadow-md">
+            <div className="h-full rounded-2xl border border-slate-200 bg-white p-4 text-center transition duration-300 hover:-translate-y-1 hover:border-brand-200 hover:bg-white hover:shadow-md">
               <p className="text-2xl font-black tracking-[-0.04em] text-slate-950">
                 1–4
               </p>
@@ -338,7 +336,7 @@ export default async function KarilPage() {
           </Reveal>
 
           <Reveal delay={180}>
-            <div className="h-full rounded-2xl border border-slate-200 bg-slate-50 p-4 text-center transition duration-300 hover:-translate-y-1 hover:border-teal-200 hover:bg-white hover:shadow-md">
+            <div className="h-full rounded-2xl border border-slate-200 bg-white p-4 text-center transition duration-300 hover:-translate-y-1 hover:border-brand-200 hover:bg-white hover:shadow-md">
               <p className="text-2xl font-black tracking-[-0.04em] text-slate-950">
                 {service.quota ?? "Ada"}
               </p>
@@ -354,16 +352,16 @@ export default async function KarilPage() {
       {/* SERVICE SCOPE */}
       <section
         id="cakupan-karil"
-        className="scroll-mt-24 bg-slate-50"
+        className="scroll-mt-24 bg-mist"
       >
         <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
           <Reveal>
             <div className="max-w-2xl">
-              <p className="text-xs font-black uppercase tracking-[0.14em] text-teal-700">
+              <p className="font-semibold text-brand-700">
                 Cakupan Jasa
               </p>
 
-              <h2 className="mt-3 text-3xl font-black tracking-[-0.045em] text-slate-950 sm:text-4xl">
+              <h2 className="mt-3 text-[2rem] font-extrabold leading-[1.08] tracking-[-0.035em] text-slate-950 sm:text-5xl">
                 Semua yang termasuk dalam layanan.
               </h2>
 
@@ -387,8 +385,8 @@ export default async function KarilPage() {
                     index * 60
                   }
                 >
-                  <article className="group flex h-full items-start gap-3 rounded-[1.4rem] border border-slate-200 bg-white p-4 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-teal-200 hover:shadow-xl">
-                    <span className="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-teal-50 text-teal-700 transition duration-300 group-hover:rotate-3 group-hover:scale-110 group-hover:bg-teal-100">
+                  <article className="group flex h-full items-start gap-3 rounded-[1.4rem] border border-slate-200 bg-white p-4 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-brand-200 hover:shadow-xl">
+                    <span className="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand-700 transition duration-300 group-hover:rotate-3 group-hover:scale-110 group-hover:bg-brand-100">
                       <Check className="h-4 w-4" />
                     </span>
 
@@ -404,16 +402,16 @@ export default async function KarilPage() {
       </section>
 
       {/* SERVICE PROCESS */}
-      <section className="bg-white">
+      <section className="">
         <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
           <Reveal>
             <div className="grid gap-8 overflow-hidden rounded-[2rem] bg-slate-950 p-6 sm:p-8 lg:grid-cols-[0.8fr_1.2fr] lg:items-center lg:p-10">
               <div>
-                <p className="text-xs font-black uppercase tracking-[0.14em] text-teal-300">
+                <p className="font-semibold text-brand-300">
                   Alur Penyusunan
                 </p>
 
-                <h2 className="mt-3 text-3xl font-black tracking-[-0.04em] text-white">
+                <h2 className="mt-3 text-[2rem] font-extrabold leading-[1.08] tracking-[-0.035em] text-white sm:text-5xl">
                   Naskah disusun secara bertahap.
                 </h2>
 
@@ -475,8 +473,8 @@ export default async function KarilPage() {
                         index * 70
                       }
                     >
-                      <div className="group flex items-center gap-4 rounded-2xl border border-white/10 bg-white/[0.05] p-4 transition duration-300 hover:border-teal-400/30 hover:bg-white/[0.09]">
-                        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-teal-400/10 text-xs font-black text-teal-300">
+                      <div className="group flex items-center gap-4 rounded-2xl border border-white/10 bg-white/[0.05] p-4 transition duration-300 hover:border-brand-400/30 hover:bg-white/[0.09]">
+                        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-brand-400/10 text-xs font-black text-brand-300">
                           {
                             item.number
                           }
@@ -498,12 +496,12 @@ export default async function KarilPage() {
       </section>
 
       {/* PAYMENT AND NOTES */}
-      <section className="bg-white pb-14 sm:pb-20">
+      <section className=" pb-14 sm:pb-20">
         <div className="mx-auto grid max-w-6xl gap-4 px-4 sm:px-6 lg:grid-cols-2 lg:px-8">
           <Reveal direction="right">
-            <article className="h-full rounded-[1.5rem] border border-slate-200 bg-slate-50 p-5 sm:p-6">
+            <article className="h-full rounded-[1.5rem] border border-slate-200 bg-white p-5 sm:p-6">
               <div className="flex items-start gap-3">
-                <CreditCard className="mt-0.5 h-5 w-5 shrink-0 text-teal-700" />
+                <CreditCard className="mt-0.5 h-5 w-5 shrink-0 text-brand-700" />
 
                 <div>
                   <p className="font-black text-slate-950">
@@ -522,16 +520,16 @@ export default async function KarilPage() {
             direction="left"
             delay={100}
           >
-            <article className="h-full rounded-[1.5rem] border border-amber-100 bg-amber-50 p-5 sm:p-6">
+            <article className="h-full rounded-[1.5rem] border border-slate-200 bg-white p-5 sm:p-6">
               <div className="flex items-start gap-3">
-                <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-amber-700" />
+                <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-brand-700" />
 
                 <div>
-                  <p className="font-black text-amber-950">
+                  <p className="font-black text-slate-950">
                     Informasi layanan
                   </p>
 
-                  <p className="mt-2 text-sm leading-7 text-amber-900/80">
+                  <p className="mt-2 text-sm leading-7 text-slate-600">
                     {service.note}
                   </p>
                 </div>
@@ -544,16 +542,16 @@ export default async function KarilPage() {
       {/* PROOF */}
       <section
         id="hasil-karil"
-        className="scroll-mt-24 bg-slate-50"
+        className="scroll-mt-24 bg-mist"
       >
         <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
           <Reveal>
             <div className="mx-auto max-w-3xl text-center">
-              <p className="text-xs font-black uppercase tracking-[0.14em] text-teal-700">
+              <p className="font-semibold text-brand-700">
                 Bukti Hasil
               </p>
 
-              <h2 className="mt-3 text-3xl font-black tracking-[-0.045em] text-slate-950 sm:text-4xl">
+              <h2 className="mt-3 text-[2rem] font-extrabold leading-[1.08] tracking-[-0.035em] text-slate-950 sm:text-5xl">
                 Lihat contoh hasil KARIL.
               </h2>
 
@@ -572,23 +570,23 @@ export default async function KarilPage() {
               karilResults={
                 karilResults
               }
+              initialTab="karil"
             />
           </Reveal>
         </div>
       </section>
 
       {/* FINAL CTA */}
-      <section className="bg-white px-4 py-14 sm:px-6 sm:py-20">
+      <section className=" px-4 py-14 sm:px-6 sm:py-20">
         <Reveal>
-          <div className="group relative mx-auto max-w-7xl overflow-hidden rounded-[2rem] bg-gradient-to-br from-teal-700 to-slate-950 px-6 py-10 sm:px-10 sm:py-12 lg:flex lg:items-center lg:justify-between lg:gap-10">
-            <div className="pointer-events-none absolute -right-20 -top-20 h-60 w-60 rounded-full bg-teal-300/10 blur-3xl transition duration-700 group-hover:scale-125" />
+          <div className="group relative mx-auto max-w-7xl overflow-hidden rounded-[2rem] bg-navy px-6 py-10 sm:px-10 sm:py-12 lg:flex lg:items-center lg:justify-between lg:gap-10">
 
             <div className="relative max-w-2xl">
-              <p className="text-xs font-black uppercase tracking-[0.14em] text-teal-200">
+              <p className="font-semibold text-brand-200">
                 Promo {discount}%
               </p>
 
-              <h2 className="mt-3 text-3xl font-black tracking-[-0.045em] text-white sm:text-4xl">
+              <h2 className="mt-3 text-[2rem] font-extrabold leading-[1.08] tracking-[-0.035em] text-white sm:text-5xl">
                 KARIL lengkap{" "}
                 {formatPrice(
                   service.promoPrice,
@@ -596,13 +594,13 @@ export default async function KarilPage() {
                 .
               </h2>
 
-              <p className="mt-4 leading-7 text-teal-50/80">
+              <p className="mt-4 leading-7 text-brand-50/80">
                 Kirim program studi, instruksi tugas,
                 topik awal, naskah yang tersedia,
                 dan deadline untuk diperiksa.
               </p>
 
-              <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm font-bold text-teal-50">
+              <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm font-bold text-brand-50">
                 <span className="inline-flex items-center gap-2">
                   <BookOpenCheck className="h-4 w-4" />
 
@@ -627,7 +625,7 @@ export default async function KarilPage() {
               href={whatsappHref}
               target="_blank"
               rel="noreferrer"
-              className="relative mt-8 inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl bg-white px-6 py-3.5 font-black text-slate-950 shadow-lg transition duration-300 hover:-translate-y-1 hover:bg-teal-50 hover:shadow-xl lg:mt-0 lg:w-auto"
+              className="relative mt-8 inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl bg-sun px-6 py-3.5 font-bold text-slate-950 transition duration-200 hover:bg-white lg:mt-0 lg:w-auto"
             >
               <MessageCircle className="h-5 w-5" />
 

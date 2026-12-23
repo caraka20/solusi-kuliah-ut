@@ -177,7 +177,7 @@ export function Navbar() {
   }, []);
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-slate-200/80 bg-white/90 shadow-[0_8px_30px_-24px_rgba(15,23,42,.45)] backdrop-blur-xl">
+    <header className="sticky top-0 z-50 w-full bg-ground">
       <div className="mx-auto flex min-h-[72px] max-w-7xl items-center justify-between gap-3 px-4 sm:min-h-20 sm:px-6 lg:px-8">
         {/* LOGO */}
         <Link
@@ -218,17 +218,14 @@ export function Navbar() {
                     "relative whitespace-nowrap rounded-xl px-3 py-2.5 text-sm font-bold transition duration-300",
 
                     active
-                      ? "bg-teal-50 text-teal-800"
-                      : "text-slate-600 hover:bg-slate-50 hover:text-teal-700",
+                      ? "bg-mist text-slate-950"
+                      : "text-slate-600 hover:bg-slate-50 hover:text-brand-700",
                   ].join(
                     " ",
                   )}
                 >
                   {label}
 
-                  {active && (
-                    <span className="absolute inset-x-4 -bottom-[15px] h-[3px] rounded-full bg-teal-600" />
-                  )}
                 </Link>
               );
             },
@@ -240,7 +237,7 @@ export function Navbar() {
             }
             target="_blank"
             rel="noreferrer"
-            className="group ml-2 inline-flex min-h-12 items-center gap-2 whitespace-nowrap rounded-full bg-emerald-600 px-5 py-3 text-sm font-black text-white shadow-md shadow-emerald-950/10 transition duration-300 hover:-translate-y-0.5 hover:bg-emerald-500 hover:shadow-lg"
+            className="group ml-2 inline-flex min-h-12 items-center gap-2 whitespace-nowrap rounded-full bg-navy px-5 py-3 text-sm font-bold text-white transition duration-200 hover:bg-slate-950"
           >
             <MessageCircle className="h-4 w-4 transition-transform group-hover:scale-110" />
 
@@ -265,7 +262,7 @@ export function Navbar() {
                 !value,
             )
           }
-          className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-slate-200 bg-white text-slate-700 shadow-sm transition duration-300 hover:border-teal-300 hover:bg-teal-50 hover:text-teal-700 lg:hidden"
+          className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-slate-200 bg-white text-slate-700 shadow-sm transition duration-300 hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700 lg:hidden"
         >
           {open ? (
             <X className="h-5 w-5" />
@@ -278,7 +275,7 @@ export function Navbar() {
       {/* MOBILE */}
       <div
         className={[
-          "grid overflow-hidden bg-white transition-[grid-template-rows,opacity] duration-300 lg:hidden",
+          "grid overflow-hidden bg-ground transition-[grid-template-rows,opacity] duration-300 lg:hidden",
 
           open
             ? "grid-rows-[1fr] opacity-100"
@@ -312,8 +309,8 @@ export function Navbar() {
                         "flex min-h-12 items-center justify-between rounded-xl px-4 py-3 font-bold transition",
 
                         active
-                          ? "bg-teal-700 text-white"
-                          : "text-slate-700 hover:bg-teal-50 hover:text-teal-700",
+                          ? "bg-brand-700 text-white"
+                          : "text-slate-700 hover:bg-brand-50 hover:text-brand-700",
                       ].join(
                         " ",
                       )}
@@ -336,7 +333,7 @@ export function Navbar() {
                 }
                 target="_blank"
                 rel="noreferrer"
-                className="mt-2 inline-flex min-h-13 items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-3 font-black text-white"
+                className="mt-2 inline-flex min-h-13 items-center justify-center gap-2 rounded-xl bg-navy px-4 py-3 font-bold text-white"
               >
                 <MessageCircle className="h-5 w-5" />
 
@@ -348,9 +345,9 @@ export function Navbar() {
       </div>
 
       {/* SCROLL PROGRESS */}
-      <div className="absolute inset-x-0 bottom-0 h-[2px] bg-slate-100">
+      <div className="absolute inset-x-0 bottom-0 h-[2px] bg-slate-200">
         <div
-          className="h-full bg-gradient-to-r from-teal-600 to-cyan-500 transition-[width] duration-150"
+          className="h-full bg-sun transition-[width] duration-150"
           style={{
             width:
               `${progress}%`,

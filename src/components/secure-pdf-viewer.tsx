@@ -28,7 +28,7 @@ function WatermarkLayer() {
       {positions.map((top) => (
         <span
           key={top}
-          className="absolute left-1/2 whitespace-nowrap text-[clamp(28px,6vw,72px)] font-black tracking-[0.08em] text-teal-700/15"
+          className="absolute left-1/2 whitespace-nowrap text-[clamp(28px,6vw,72px)] font-black tracking-[0.08em] text-brand-700/15"
           style={{
             top,
             transform:
@@ -139,7 +139,7 @@ export function SecurePdfViewer({
           </p>
         </div>
 
-        <span className="rounded-full bg-teal-50 px-3 py-1.5 text-xs font-black text-teal-700">
+        <span className="rounded-full bg-brand-50 px-3 py-1.5 text-xs font-black text-brand-700">
           Hanya preview
         </span>
       </div>
@@ -147,7 +147,7 @@ export function SecurePdfViewer({
       {checking && !error && (
         <div className="grid min-h-[420px] place-items-center bg-white">
           <div className="text-center">
-            <span className="mx-auto block h-10 w-10 animate-spin rounded-full border-4 border-slate-200 border-t-teal-700" />
+            <span className="mx-auto block h-10 w-10 animate-spin rounded-full border-4 border-slate-200 border-t-brand-700" />
 
             <p className="mt-4 font-bold text-slate-500">
               Memeriksa dokumen...
@@ -177,7 +177,7 @@ export function SecurePdfViewer({
           {frameLoading && (
             <div className="absolute inset-0 z-30 grid place-items-center bg-white">
               <div className="text-center">
-                <span className="mx-auto block h-10 w-10 animate-spin rounded-full border-4 border-slate-200 border-t-teal-700" />
+                <span className="mx-auto block h-10 w-10 animate-spin rounded-full border-4 border-slate-200 border-t-brand-700" />
 
                 <p className="mt-4 font-bold text-slate-500">
                   Memuat preview PDF...

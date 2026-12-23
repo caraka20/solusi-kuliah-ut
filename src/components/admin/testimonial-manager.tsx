@@ -888,7 +888,7 @@ export function TestimonialManager() {
             maxLength={
               100
             }
-            className="mt-2 min-h-12 w-full rounded-xl border border-slate-200 px-4 text-slate-950 outline-none transition focus:border-teal-500 focus:ring-4 focus:ring-teal-100"
+            className="mt-2 min-h-12 w-full rounded-xl border border-slate-200 px-4 text-slate-950 outline-none transition focus:border-brand-500 focus:ring-4 focus:ring-brand-100"
           />
 
           <p className="mt-2 text-xs leading-5 text-slate-500">
@@ -907,7 +907,7 @@ export function TestimonialManager() {
           ) =>
             event.preventDefault()
           }
-          className="flex cursor-pointer flex-col items-center justify-center rounded-[1.5rem] border-2 border-dashed border-slate-300 bg-slate-50 px-6 py-10 text-center transition hover:border-teal-400 hover:bg-teal-50"
+          className="flex cursor-pointer flex-col items-center justify-center rounded-[1.5rem] border-2 border-dashed border-slate-300 bg-slate-50 px-6 py-10 text-center transition hover:border-brand-400 hover:bg-brand-50"
         >
           <input
             type="file"
@@ -919,7 +919,7 @@ export function TestimonialManager() {
             }
           />
 
-          <div className="grid h-14 w-14 place-items-center rounded-2xl bg-white text-teal-700 shadow-sm">
+          <div className="grid h-14 w-14 place-items-center rounded-2xl bg-white text-brand-700 shadow-sm">
             <Images className="h-7 w-7" />
           </div>
 
@@ -1045,7 +1045,7 @@ export function TestimonialManager() {
             selected.length ===
               0
           }
-          className="inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-xl bg-teal-700 px-5 py-3.5 font-black text-white transition hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-50"
+          className="inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-xl bg-brand-700 px-5 py-3.5 font-black text-white transition hover:bg-brand-800 disabled:cursor-not-allowed disabled:opacity-50"
         >
           {loading ? (
             <>
@@ -1081,7 +1081,7 @@ export function TestimonialManager() {
 
       <section className="border-t border-slate-200 pt-8">
         <div className="flex items-center gap-3">
-          <ImagePlus className="h-5 w-5 text-teal-700" />
+          <ImagePlus className="h-5 w-5 text-brand-700" />
 
           <h3 className="text-xl font-black text-slate-950">
             Testimoni Tersimpan
@@ -1097,7 +1097,7 @@ export function TestimonialManager() {
         {loadingItems ? (
           <div className="grid min-h-40 place-items-center">
             <div className="text-center">
-              <Loader2 className="mx-auto h-6 w-6 animate-spin text-teal-700" />
+              <Loader2 className="mx-auto h-6 w-6 animate-spin text-brand-700" />
 
               <p className="mt-3 text-sm font-semibold text-slate-400">
                 Memuat testimoni...

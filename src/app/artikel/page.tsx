@@ -27,11 +27,11 @@ export default function ArticleIndexPage() {
   });
 
   return (
-    <main className="min-h-screen bg-slate-50">
-      <section className="border-b border-slate-200 bg-white">
+    <main className="min-h-screen">
+      <section className="border-b border-slate-200">
         <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
           <div className="max-w-3xl">
-            <div className="inline-flex items-center gap-2 rounded-full border border-teal-100 bg-teal-50 px-3 py-1.5 text-xs font-black uppercase tracking-[0.12em] text-teal-700">
+            <div className="inline-flex items-center gap-2 rounded-full border border-brand-100 bg-brand-50 px-3 py-1.5 text-xs font-black uppercase tracking-[0.12em] text-brand-700">
               <BookOpenText className="h-4 w-4" />
               Artikel Tuton UT
             </div>
@@ -49,12 +49,12 @@ export default function ArticleIndexPage() {
 
             <div className="mt-7 flex flex-wrap gap-3 text-sm font-bold text-slate-600">
               <div className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">
-                <FileText className="h-4 w-4 text-teal-700" />
+                <FileText className="h-4 w-4 text-brand-700" />
                 {articles.length} artikel tersedia
               </div>
 
               <div className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">
-                <GraduationCap className="h-4 w-4 text-teal-700" />
+                <GraduationCap className="h-4 w-4 text-brand-700" />
                 Diskusi & Tugas UT
               </div>
             </div>
@@ -65,7 +65,7 @@ export default function ArticleIndexPage() {
       <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
         <div className="mb-7 flex items-end justify-between gap-4">
           <div>
-            <p className="text-xs font-black uppercase tracking-[0.14em] text-teal-700">
+            <p className="text-xs font-black uppercase tracking-[0.14em] text-brand-700">
               Artikel terbaru
             </p>
 
@@ -89,13 +89,13 @@ export default function ArticleIndexPage() {
               return (
                 <article
                   key={meta.slug}
-                  className="group flex h-full flex-col overflow-hidden rounded-[1.75rem] border border-slate-200 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:border-teal-200 hover:shadow-xl"
+                  className="group flex h-full flex-col overflow-hidden rounded-[1.75rem] border border-slate-200 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:border-brand-200 hover:shadow-xl"
                 >
-                  <div className="h-1.5 bg-gradient-to-r from-teal-600 via-cyan-500 to-amber-400" />
+                  <div className="h-1.5 bg-gradient-to-r from-brand-600 via-brand-500 to-brand-400" />
 
                   <div className="flex flex-1 flex-col p-5 sm:p-6">
                     <div className="flex flex-wrap gap-2">
-                      <span className="rounded-full bg-teal-50 px-3 py-1 text-xs font-black text-teal-700">
+                      <span className="rounded-full bg-brand-50 px-3 py-1 text-xs font-black text-brand-700">
                         {activityLabel}
                       </span>
 
@@ -111,7 +111,7 @@ export default function ArticleIndexPage() {
                         {meta.courseName}
                       </p>
 
-                      <h3 className="mt-2 text-xl font-black leading-7 tracking-[-0.025em] text-slate-950 transition group-hover:text-teal-800">
+                      <h3 className="mt-2 text-xl font-black leading-7 tracking-[-0.025em] text-slate-950 transition group-hover:text-brand-800">
                         {meta.title}
                       </h3>
                     </div>
@@ -128,7 +128,7 @@ export default function ArticleIndexPage() {
 
                       <Link
                         href={`/artikel/${meta.slug}`}
-                        className="inline-flex items-center gap-2 rounded-xl bg-slate-950 px-4 py-2.5 text-sm font-black text-white transition group-hover:bg-teal-700"
+                        className="inline-flex items-center gap-2 rounded-xl bg-slate-950 px-4 py-2.5 text-sm font-black text-white transition group-hover:bg-brand-700"
                       >
                         Lihat pembahasan
                         <ArrowRight className="h-4 w-4" />

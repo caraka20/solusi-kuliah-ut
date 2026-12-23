@@ -1,3 +1,5 @@
+import { Plus_Jakarta_Sans } from "next/font/google";
+
 import type {
   Metadata,
   Viewport,
@@ -47,7 +49,7 @@ export const viewport:
       5,
 
     themeColor:
-      "#0f172a",
+      "#143573",
 
     colorScheme:
       "light",
@@ -311,6 +313,12 @@ export const metadata:
     },
   };
 
+const jakarta = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-jakarta",
+});
+
 /**
  * =====================================
  * ROOT LAYOUT
@@ -525,9 +533,12 @@ export default function RootLayout({
   return (
     <html
       lang="id"
-      className="scroll-smooth"
+      className={`${jakarta.variable} scroll-smooth`}
     >
-      <body className="overflow-x-hidden bg-white text-slate-950 antialiased">
+      <body className="text-slate-950 antialiased">
+        <noscript>
+          <style>{"[data-reveal]{opacity:1!important;transform:none!important}"}</style>
+        </noscript>
         <MetaPixel />
 
         <MarketingTracker />

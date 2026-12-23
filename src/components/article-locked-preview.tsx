@@ -17,7 +17,7 @@ export function ArticleLockedPreview() {
 
         <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-b from-white/20 via-white/75 to-white px-5">
           <div className="max-w-md rounded-[1.5rem] border border-white bg-white/95 p-6 text-center shadow-xl backdrop-blur">
-            <span className="mx-auto grid h-11 w-11 place-items-center rounded-2xl bg-teal-50 text-teal-700">
+            <span className="mx-auto grid h-11 w-11 place-items-center rounded-2xl bg-brand-50 text-brand-700">
               <svg
                 aria-hidden="true"
                 viewBox="0 0 24 24"

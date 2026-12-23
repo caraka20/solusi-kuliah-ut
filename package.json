@@ -16,15 +16,18 @@
     "testimonial:add": "node scripts/add-grade-testimonial.mjs"
   },
   "dependencies": {
+    "@react-three/fiber": "^9.8.2",
     "better-sqlite3": "^13.0.3",
     "gray-matter": "^4.0.3",
     "lucide-react": "^1.27.0",
+    "motion": "^15.0.3",
     "next": "^15.5.2",
     "next-mdx-remote": "^5.0.0",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "sharp": "^0.35.3",
     "sweetalert2": "^11.26.25",
+    "three": "^0.188.0",
     "zod": "^4.1.5"
   },
   "devDependencies": {
@@ -34,6 +37,7 @@
     "@types/node": "^22.15.30",
     "@types/react": "^19.1.6",
     "@types/react-dom": "^19.1.5",
+    "@types/three": "^0.188.0",
     "eslint": "^9.34.0",
     "eslint-config-next": "^15.5.2",
     "tailwindcss": "^4.1.12",

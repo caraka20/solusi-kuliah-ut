@@ -83,6 +83,68 @@ jobs:
             echo "=== Masuk ke folder aplikasi ==="
             cd "$APP_DIR"
 
+            echo "=== Mengamankan database testimoni ==="
+            # Database yang sedang dipakai dibaca langsung dari proses aplikasi.
+            # Bila tidak ditemukan, deploy berhenti sebelum mengubah apa pun.
+            DATA_DIR="$HOME/jasatugas-data"
+            SAFE_DB="$DATA_DIR/testimonials.sqlite"
+            BACKUP_DB="$DATA_DIR/backup/testimonials-$(date +%Y%m%d-%H%M%S).sqlite"
+            API="http://127.0.0.1:3004/api/testimonials/chat"
+            mkdir -p "$DATA_DIR/backup"
+
+            count_chats() {
+              curl --fail --silent --show-error "$API" |
+                node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>console.log(JSON.parse(s).total))'
+            }
+
+            CHATS_BEFORE="$(count_chats)"
+            APP_PID="$(pm2 pid jasatugas | tr -d '[:space:]')"
+            LIVE_DB="$(readlink /proc/"$APP_PID"/fd/* 2>/dev/null | grep -E '/testimonials\.sqlite$' | sort -u | head -n 1 || true)"
+
+            if [ -z "$LIVE_DB" ] || [ ! -f "$LIVE_DB" ]; then
+              echo "Database testimoni aktif tidak ditemukan. Deploy dibatalkan."
+              exit 1
+            fi
+
+            # Antrean artikel admin juga tidak boleh berada di folder hasil build.
+            ADMIN_PATH="$(set +u; if [ -f .env.production ]; then set -a; . ./.env.production; set +a; fi; echo "${ADMIN_DB_PATH:-}")"
+            case "$ADMIN_PATH" in
+              "" ) ;;
+              "$APP_DIR"/.next/* | [!/]* )
+                echo "ADMIN_DB_PATH berada di folder build. Deploy dibatalkan."
+                exit 1
+                ;;
+            esac
+
+            echo "Database aktif: $LIVE_DB ($CHATS_BEFORE chat)"
+            node -e '
+              const Database = require("better-sqlite3");
+              const [from, to, expected] = process.argv.slice(1);
+              new Database(from, { readonly: true }).backup(to).then(() => {
+                const copy = new Database(to, { readonly: true });
+                const ok = copy.pragma("integrity_check", { simple: true }) === "ok";
+                const total = copy
+                  .prepare("SELECT COUNT(*) AS n FROM chat_testimonials WHERE published = 1")
+                  .get().n;
+                if (!ok || total !== Number(expected)) {
+                  throw new Error("Isi cadangan tidak cocok: " + total);
+                }
+                console.log("Cadangan dibuat: " + to);
+              }).catch((error) => { console.error(error); process.exit(1); });
+            ' "$LIVE_DB" "$BACKUP_DB" "$CHATS_BEFORE"
+
+            # Pindahkan ke luar folder aplikasi bila lokasinya ikut terhapus saat deploy.
+            case "$LIVE_DB" in
+              "$APP_DIR"/*)
+                rm -f "$SAFE_DB-wal" "$SAFE_DB-shm"
+                cp "$BACKUP_DB" "$SAFE_DB"
+                KEEP_DB="$SAFE_DB"
+                ;;
+              *)
+                KEEP_DB="$LIVE_DB"
+                ;;
+            esac
+
             echo "=== Mengambil commit terbaru ==="
             git fetch origin main
             git reset --hard origin/main
@@ -108,6 +170,8 @@ jobs:
               set +a
             fi
 
+            export TESTIMONIAL_DB_PATH="$KEEP_DB"
+
             echo "=== Menjalankan aplikasi melalui PM2 ==="
             pm2 startOrReload ecosystem.config.cjs \
               --env production \
@@ -129,4 +193,12 @@ jobs:
               http://127.0.0.1:3004/api/health
 
             echo
+            echo "=== Memeriksa jumlah testimoni ==="
+            CHATS_AFTER="$(count_chats)"
+            echo "Sebelum: $CHATS_BEFORE, sesudah: $CHATS_AFTER"
+            if [ "$CHATS_AFTER" -lt "$CHATS_BEFORE" ]; then
+              echo "Testimoni berkurang. Cadangan ada di $BACKUP_DB"
+              exit 1
+            fi
+
             echo "=== Deployment berhasil ==="

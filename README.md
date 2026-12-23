@@ -1,12 +1,14 @@
 # Solusi Kuliah UT
 
-Website statis berbasis Next.js untuk `jasatugas.mhsut.com`. Seluruh konsultasi diarahkan ke WhatsApp, tanpa database dan tanpa backend transaksi.
+Website statis berbasis Next.js untuk `jasatugas.mhsut.com`. Seluruh konsultasi diarahkan ke WhatsApp, tanpa backend transaksi. Testimoni yang diunggah admin disimpan di SQLite.
 
 ## Stack
 
 - Next.js App Router + TypeScript
 - Tailwind CSS
 - MDX melalui `next-mdx-remote`
+- Three.js + React Three Fiber (papan sesi 3D di hero)
+- Motion (animasi)
 - PDF.js canvas viewer
 - Data lokal TypeScript
 - PM2 + OpenLiteSpeed
@@ -15,9 +17,13 @@ Website statis berbasis Next.js untuk `jasatugas.mhsut.com`. Seluruh konsultasi 
 ## Menjalankan secara lokal
 
 ```bash
-npm install
+npm ci
 npm run dev
 ```
+
+Di Windows tanpa Visual Studio, pakai `npm ci --ignore-scripts`. `better-sqlite3` sudah membawa berkas siap pakai.
+
+Build produksi tidak bisa dijalankan dari drive berformat exFAT.
 
 Buka `http://localhost:3000`.
 
@@ -48,9 +54,8 @@ Saat sesi selesai, ubah `active: false` agar artikel hilang dari daftar dan site
 
 ## Menambah testimoni
 
-1. Simpan gambar yang sudah disamarkan di `public/testimonials/`.
-2. Tambahkan satu objek pada `src/data/testimonials.ts`.
-3. Push ke `main`.
+- Chat dan nilai UAS: unggah lewat halaman `/admin`.
+- Contoh tampilan nilai: lihat `docs/ADDING_GRADE_TESTIMONIALS.md`.
 
 ## Contoh PDF
 

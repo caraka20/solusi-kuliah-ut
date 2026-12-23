@@ -41,9 +41,9 @@ export function ArticleCTA({
     });
 
   return (
-    <aside className="not-prose mt-6 overflow-hidden rounded-[1.75rem] border border-emerald-200 bg-gradient-to-br from-emerald-50 via-white to-teal-50 shadow-sm">
+    <aside className="not-prose mt-6 overflow-hidden rounded-[1.75rem] border border-brand-200 bg-gradient-to-br from-brand-50 via-white to-brand-50 shadow-sm">
       <div className="p-6 sm:p-8">
-        <div className="flex items-center gap-2 text-xs font-black uppercase tracking-[0.14em] text-emerald-700">
+        <div className="flex items-center gap-2 text-xs font-black uppercase tracking-[0.14em] text-brand-700">
           <MessageCircle className="h-4 w-4" />
           Pembahasan lanjutan
         </div>
@@ -60,22 +60,22 @@ export function ArticleCTA({
 
         <div className="mt-5 grid gap-2 text-sm font-semibold text-slate-700 sm:grid-cols-3">
           <div className="flex items-center gap-2 rounded-xl bg-white/80 px-3 py-2.5">
-            <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
+            <CheckCircle2 className="h-4 w-4 shrink-0 text-brand-600" />
             Sesuai soal
           </div>
 
           <div className="flex items-center gap-2 rounded-xl bg-white/80 px-3 py-2.5">
-            <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
+            <CheckCircle2 className="h-4 w-4 shrink-0 text-brand-600" />
             Lebih terstruktur
           </div>
 
           <div className="flex items-center gap-2 rounded-xl bg-white/80 px-3 py-2.5">
-            <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
+            <CheckCircle2 className="h-4 w-4 shrink-0 text-brand-600" />
             Disesuaikan Tuton
           </div>
         </div>
 
-        <div className="mt-6 rounded-2xl border border-emerald-100 bg-white p-4">
+        <div className="mt-6 rounded-2xl border border-brand-100 bg-white p-4">
           <p className="text-sm font-black leading-6 text-slate-950">
             {articleTitle}
           </p>
@@ -89,7 +89,7 @@ export function ArticleCTA({
           href={href}
           target="_blank"
           rel="noreferrer"
-          className="mt-6 inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl bg-emerald-600 px-6 py-4 text-center font-black text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-emerald-700 hover:shadow-md sm:w-auto"
+          className="mt-6 inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl bg-brand-600 px-6 py-4 text-center font-black text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-brand-700 hover:shadow-md sm:w-auto"
         >
           Lanjutkan via WhatsApp
           <ArrowRight className="h-5 w-5" />

@@ -16,10 +16,8 @@ type GradeTestimonialsMode =
   | "preview";
 
 export function GradeTestimonials({
-  compact = false,
   mode = "proof",
 }: {
-  compact?: boolean;
   mode?: GradeTestimonialsMode;
 }) {
   const testimonials =
@@ -33,7 +31,6 @@ export function GradeTestimonials({
 
   return (
     <GradeTestimonialsClient
-      compact={compact}
       testimonials={
         testimonials
       }

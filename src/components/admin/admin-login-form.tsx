@@ -162,7 +162,7 @@ export function AdminLoginForm() {
           Username
         </label>
 
-        <div className="mt-2 flex items-center rounded-2xl border border-slate-200 bg-white px-4 transition focus-within:border-teal-500 focus-within:ring-4 focus-within:ring-teal-100">
+        <div className="mt-2 flex items-center rounded-2xl border border-slate-200 bg-white px-4 transition focus-within:border-brand-500 focus-within:ring-4 focus-within:ring-brand-100">
           <UserRound className="h-5 w-5 shrink-0 text-slate-400" />
 
           <input
@@ -195,7 +195,7 @@ export function AdminLoginForm() {
           Password
         </label>
 
-        <div className="mt-2 flex items-center rounded-2xl border border-slate-200 bg-white px-4 transition focus-within:border-teal-500 focus-within:ring-4 focus-within:ring-teal-100">
+        <div className="mt-2 flex items-center rounded-2xl border border-slate-200 bg-white px-4 transition focus-within:border-brand-500 focus-within:ring-4 focus-within:ring-brand-100">
           <LockKeyhole className="h-5 w-5 shrink-0 text-slate-400" />
 
           <input
@@ -253,7 +253,7 @@ export function AdminLoginForm() {
         disabled={
           submitting
         }
-        className="inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl bg-teal-700 px-5 py-3 font-black text-white transition hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-60"
+        className="inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl bg-brand-700 px-5 py-3 font-black text-white transition hover:bg-brand-800 disabled:cursor-not-allowed disabled:opacity-60"
       >
         {submitting ? (
           <LoaderCircle className="h-5 w-5 animate-spin" />

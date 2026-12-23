@@ -325,7 +325,7 @@ export function UasResultManager() {
               onChange={(event) => setLabel(event.target.value)}
               placeholder="Contoh: Hasil UAS Customer"
               maxLength={120}
-              className="h-12 rounded-2xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 outline-none transition focus:border-teal-500 focus:ring-4 focus:ring-teal-100"
+              className="h-12 rounded-2xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 outline-none transition focus:border-brand-500 focus:ring-4 focus:ring-brand-100"
             />
           </label>
 
@@ -336,7 +336,7 @@ export function UasResultManager() {
               onChange={(event) => setProgram(event.target.value)}
               placeholder="Contoh: S1 Manajemen"
               maxLength={120}
-              className="h-12 rounded-2xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 outline-none transition focus:border-teal-500 focus:ring-4 focus:ring-teal-100"
+              className="h-12 rounded-2xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 outline-none transition focus:border-brand-500 focus:ring-4 focus:ring-brand-100"
             />
           </label>
 
@@ -347,7 +347,7 @@ export function UasResultManager() {
               onChange={(event) => setPeriod(event.target.value)}
               placeholder="Contoh: 2025/2026 Genap"
               maxLength={80}
-              className="h-12 rounded-2xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 outline-none transition focus:border-teal-500 focus:ring-4 focus:ring-teal-100"
+              className="h-12 rounded-2xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 outline-none transition focus:border-brand-500 focus:ring-4 focus:ring-brand-100"
             />
           </label>
         </div>
@@ -359,9 +359,9 @@ export function UasResultManager() {
         <label
           onDragOver={(event) => event.preventDefault()}
           onDrop={handleDrop}
-          className="mt-5 flex min-h-44 cursor-pointer flex-col items-center justify-center rounded-[1.5rem] border-2 border-dashed border-slate-300 bg-white px-6 py-8 text-center transition hover:border-teal-400 hover:bg-teal-50/40"
+          className="mt-5 flex min-h-44 cursor-pointer flex-col items-center justify-center rounded-[1.5rem] border-2 border-dashed border-slate-300 bg-white px-6 py-8 text-center transition hover:border-brand-400 hover:bg-brand-50/40"
         >
-          <UploadCloud className="h-10 w-10 text-teal-700" />
+          <UploadCloud className="h-10 w-10 text-brand-700" />
           <p className="mt-3 font-black text-slate-950">Pilih atau tarik screenshot hasil UAS</p>
           <p className="mt-1 text-sm font-semibold text-slate-500">PNG, JPG, JPEG, WebP · maksimal 10 MB per gambar · maksimal 20 gambar</p>
           <input
@@ -401,7 +401,7 @@ export function UasResultManager() {
         <button
           type="submit"
           disabled={loading || selected.length === 0}
-          className="mt-5 inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-teal-700 px-5 py-3 font-black text-white transition hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-50"
+          className="mt-5 inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-brand-700 px-5 py-3 font-black text-white transition hover:bg-brand-800 disabled:cursor-not-allowed disabled:opacity-50"
         >
           {loading ? <Loader2 className="h-5 w-5 animate-spin" /> : <ImagePlus className="h-5 w-5" />}
           Upload Hasil UAS
@@ -414,7 +414,7 @@ export function UasResultManager() {
 
         {loadingItems ? (
           <div className="mt-5 flex min-h-32 items-center justify-center rounded-2xl border border-slate-200 bg-slate-50">
-            <Loader2 className="h-6 w-6 animate-spin text-teal-700" />
+            <Loader2 className="h-6 w-6 animate-spin text-brand-700" />
           </div>
         ) : items.length === 0 ? (
           <div className="mt-5 rounded-2xl border border-dashed border-slate-300 bg-slate-50 px-5 py-10 text-center">

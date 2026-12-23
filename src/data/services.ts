@@ -147,7 +147,7 @@ export const services: Service[] = [
     features: [
       "Berlaku untuk satu sesi Diskusi",
       "Mencakup mata kuliah customer hingga maksimal 24 SKS",
-      "Penyusunan Jawaban jawaban sesuai pertanyaan dan instruksi tutor",
+      "Penyusunan jawaban sesuai pertanyaan dan instruksi tutor",
       "Penggunaan konsep dari BMP atau referensi relevan",
       "Penyuntingan argumentasi, bahasa, dan struktur jawaban",
       "Revisi Jawaban sesuai catatan dan ketentuan layanan",

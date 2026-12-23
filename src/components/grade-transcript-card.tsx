@@ -66,30 +66,30 @@ function getServiceBadgeClass(
   ) {
     case "Diskusi":
       return [
-        "bg-sky-50",
-        "text-sky-700",
+        "bg-brand-50",
+        "text-brand-700",
         "ring-1",
         "ring-inset",
-        "ring-sky-200",
+        "ring-brand-200",
       ].join(" ");
 
     case "Tugas":
       return [
-        "bg-violet-50",
-        "text-violet-700",
+        "bg-brand-50",
+        "text-brand-700",
         "ring-1",
         "ring-inset",
-        "ring-violet-200",
+        "ring-brand-200",
       ].join(" ");
 
     case "Tuton":
     default:
       return [
-        "bg-teal-50",
-        "text-teal-700",
+        "bg-brand-50",
+        "text-brand-700",
         "ring-1",
         "ring-inset",
-        "ring-teal-200",
+        "ring-brand-200",
       ].join(" ");
   }
 }
@@ -175,10 +175,10 @@ export function GradeTranscriptCard({
       <div className="grade-screen overflow-hidden rounded-[1.35rem] bg-white shadow-[0_18px_45px_rgba(15,23,42,0.12)] ring-1 ring-slate-200/80 sm:rounded-[1.7rem]">
         {/* HEADER */}
 
-        <header className="flex h-[74px] items-center gap-5 bg-[linear-gradient(135deg,#2d5dab_0%,#164a91_100%)] px-5 text-white sm:h-[86px] sm:px-7">
+        <header className="flex h-[62px] items-center gap-5 bg-[linear-gradient(135deg,#2d5dab_0%,#164a91_100%)] px-5 text-white sm:h-[68px] sm:px-7">
           <BackIcon />
 
-          <span className="text-[30px] font-normal leading-none tracking-[-0.02em] sm:text-[36px]">
+          <span className="text-[24px] font-normal leading-none tracking-[-0.02em] sm:text-[27px]">
             Nilai
           </span>
         </header>
@@ -187,7 +187,7 @@ export function GradeTranscriptCard({
         {/* SUBJECT LIST */}
         {/* ================================= */}
 
-        <div className="min-h-[510px] bg-white px-4 pb-16 pt-1 sm:min-h-[620px] sm:px-6 sm:pb-24">
+        <div className="min-h-[470px] bg-white px-4 pb-8 pt-1 sm:min-h-[510px] sm:px-6 sm:pb-10">
           {testimonial.subjects.map(
             (
               subject,
@@ -209,11 +209,11 @@ export function GradeTranscriptCard({
                   key={
                     subjectKey
                   }
-                  className="grid min-h-[82px] grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-3 border-b border-slate-100 last:border-b-0 sm:min-h-[98px] sm:gap-5"
+                  className="grid min-h-[64px] grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-3 border-b border-slate-100 last:border-b-0 sm:min-h-[70px] sm:gap-5"
                 >
                   {/* MATA KULIAH */}
 
-                  <p className="min-w-0 pr-1 text-[20px] font-normal leading-[1.28] tracking-[-0.025em] text-[#242424] sm:text-[28px]">
+                  <p className="min-w-0 pr-1 text-[17px] font-normal leading-[1.28] tracking-[-0.025em] text-[#242424] sm:text-[19px]">
                     <span>
                       {
                         subject.name
@@ -236,7 +236,7 @@ export function GradeTranscriptCard({
                   {/* NILAI */}
 
                   <span
-                    className="grid min-w-[62px] place-items-center rounded-full bg-[radial-gradient(circle_at_center,#ffffff_0%,#f7f8fb_72%,#f2f4f8_100%)] px-3 py-1.5 text-[21px] font-black leading-none text-[#161616] shadow-[0_5px_18px_rgba(15,23,42,0.04)] sm:min-w-[72px] sm:text-[25px]"
+                    className="grid min-w-[62px] place-items-center rounded-full bg-[radial-gradient(circle_at_center,#ffffff_0%,#f7f8fb_72%,#f2f4f8_100%)] px-3 py-1.5 text-[17px] font-black leading-none text-[#161616] shadow-[0_5px_18px_rgba(15,23,42,0.04)] sm:min-w-[72px] sm:text-[19px]"
                     aria-label={`Nilai ${subject.name}: ${subject.grade}`}
                   >
                     {
