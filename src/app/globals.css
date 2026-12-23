@@ -595,14 +595,6 @@ canvas {
   transition: transform 260ms ease-out;
 }
 
-/* Kartu paket saling menumpuk saat digulir, hanya bila layarnya cukup tinggi. */
-@media (min-width: 1024px) and (min-height: 720px) {
-  .stack-card {
-    position: sticky;
-    top: calc(6.5rem + var(--stack) * 0.9rem);
-  }
-}
-
 @supports (interpolate-size: allow-keywords) {
   .faq-item {
     interpolate-size: allow-keywords;

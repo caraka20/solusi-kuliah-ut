@@ -17,7 +17,6 @@ export type Service = {
 
   homeTitle: string;
   homeSubtitle: string;
-  homeDescription: string;
   homeHighlights: string[];
 
   normalPrice: number;
@@ -56,16 +55,12 @@ export const services: Service[] = [
     homeSubtitle:
       "Layanan 1 Semester",
 
-    homeDescription:
-      "Bantuan penyusunan Jawaban Diskusi dan Tugas Tuton, pengingat jadwal Sesi 1–8, konsultasi materi, dan revisi selama satu semester.",
-
     homeHighlights: [
-      "Kalender aktivitas Tuton Sesi 1–8",
-      "Pengerjaan Diskusi Sesi 1, 2, 4, 6, dan 8",
-      "Pengerjaan Tugas pada Sesi 3, 5, dan 7",
-      "Konsultasi materi hingga 24 SKS",
-      "Perbaikan dan revisi Jawaban",
-      "Akun tetap dipegang mahasiswa",
+      "Diskusi Sesi 1, 2, 4, 6, dan 8",
+      "Tugas Sesi 3, 5, dan 7",
+      "Hingga 24 SKS",
+      "Termasuk revisi Jawaban",
+      "Akun tetap kamu pegang",
     ],
 
     normalPrice:
@@ -121,16 +116,10 @@ export const services: Service[] = [
     homeSubtitle:
       "Satu Sesi Diskusi",
 
-    homeDescription:
-      "Bantuan penyusunan Jawaban seluruh Diskusi pada satu sesi untuk mata kuliah customer hingga maksimal 24 SKS.",
-
     homeHighlights: [
-      "Berlaku untuk satu sesi Diskusi",
-      "Maksimal hingga 24 SKS",
-      "Jawaban sesuai pertanyaan tutor",
-      "Konsep dan referensi pendukung",
-      "Penyuntingan bahasa",
-      "Revisi Jawaban sesuai ketentuan",
+      "Semua Diskusi dalam satu sesi",
+      "Hingga 24 SKS",
+      "Termasuk revisi Jawaban",
     ],
 
     normalPrice:
@@ -180,16 +169,10 @@ export const services: Service[] = [
     homeSubtitle:
       "Satu Sesi Tugas",
 
-    homeDescription:
-      "Bantuan penyusunan Jawaban seluruh Tugas pada satu sesi untuk mata kuliah customer hingga maksimal 24 SKS.",
-
     homeHighlights: [
       "Tugas 1, Tugas 2, atau Tugas 3",
-      "Maksimal hingga 24 SKS",
-      "Jawaban sesuai soal tutor",
-      "Struktur sistematis",
-      "Referensi relevan",
-      "Revisi Jawaban sesuai ketentuan",
+      "Hingga 24 SKS",
+      "Termasuk revisi Jawaban",
     ],
 
     normalPrice:
@@ -241,18 +224,10 @@ export const services: Service[] = [
     homeSubtitle:
       "Artikel Ilmiah UT",
 
-    homeDescription:
-      "Bimbingan teknis dan penyusunan KARIL mulai dari rangkaian Tugas 1–4, konsultasi judul, struktur artikel, referensi, hingga revisi.",
-
     homeHighlights: [
-      "Bimbingan rangkaian Tugas KARIL 1–4",
-      "Konsultasi dan alternatif judul",
-      "Judul dan abstrak",
-      "Pendahuluan dan metode penelitian",
-      "Hasil, pembahasan, dan penutup",
-      "Sitasi dan daftar pustaka",
-      "Pemeriksaan similarity",
-      "Revisi berdasarkan catatan tutor",
+      "Bimbingan Tugas KARIL 1–4",
+      "Judul sampai daftar pustaka",
+      "Cek similarity dan revisi",
     ],
 
     normalPrice:
@@ -310,18 +285,10 @@ export const services: Service[] = [
     homeSubtitle:
       "Proposal Penelitian UT",
 
-    homeDescription:
-      "Bimbingan teknis dan penyusunan proposal mulai dari konsultasi judul, pendahuluan, kajian pustaka, metode, sampai daftar pustaka.",
-
     homeHighlights: [
-      "Konsultasi dan alternatif judul",
-      "Daftar isi dan abstrak",
-      "Pendahuluan",
-      "Kajian pustaka",
-      "Metode penelitian",
-      "Penyelarasan daftar pustaka",
-      "Pemeriksaan similarity",
-      "Revisi berdasarkan arahan tutor",
+      "Konsultasi judul",
+      "Proposal sampai daftar pustaka",
+      "Cek similarity dan revisi",
     ],
 
     normalPrice:

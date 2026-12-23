@@ -1,4 +1,4 @@
-import { type CSSProperties, Fragment } from "react";
+import { Fragment } from "react";
 import Link from "next/link";
 
 import type {
@@ -111,43 +111,6 @@ const serviceIcons:
 
     metopen:
       BookOpenText,
-  };
-
-const serviceAccent:
-  Record<
-    MainServiceId,
-    {
-      label: string;
-      popular?: boolean;
-    }
-  > = {
-    tuton: {
-      label:
-        "Paket 1 Semester",
-
-      popular:
-        true,
-    },
-
-    diskusi: {
-      label:
-        "Satu Sesi Diskusi",
-    },
-
-    tugas: {
-      label:
-        "Satu Sesi Tugas",
-    },
-
-    karil: {
-      label:
-        "Artikel Ilmiah UT",
-    },
-
-    metopen: {
-      label:
-        "Proposal Penelitian",
-    },
   };
 
 const advantages = [
@@ -360,9 +323,6 @@ const mainServices =
 
       icon:
         serviceIcons[id],
-
-      accent:
-        serviceAccent[id],
     }),
   );
 
@@ -417,6 +377,9 @@ const heroTitle =
 const primaryButton =
   "group inline-flex min-h-14 items-center justify-center gap-2 rounded-2xl px-6 py-3.5 font-bold transition duration-200 active:scale-[.98]";
 
+const cardButton =
+  "inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-[15px] font-bold transition duration-200 active:scale-[.98]";
+
 const sectionTitle =
   "text-balance text-[2rem] font-extrabold leading-[1.08] tracking-[-0.035em] sm:text-5xl";
 
@@ -440,7 +403,7 @@ type ServiceLook = typeof lightLook & { card: string; icon: string };
 
 const plainCard: ServiceLook = {
   ...lightLook,
-  card: "border border-slate-200 bg-white text-slate-950 shadow-[0_-10px_30px_-18px_rgb(20_53_115/0.35)]",
+  card: "border border-slate-200 bg-white text-slate-950",
   icon: "bg-mist text-navy",
 };
 
@@ -450,45 +413,103 @@ const featuredCard: ServiceLook = {
   icon: "bg-white/12 text-sun",
 };
 
-function PriceBlock({ service, look }: { service: Service; look: ServiceLook }) {
+function ServiceCard({
+  service,
+  icon: Icon,
+  featured,
+}: {
+  service: Service;
+  icon: LucideIcon;
+  featured: boolean;
+}) {
+  const look = featured ? featuredCard : plainCard;
   const discount = getDiscountPercentage(
     service.normalPrice,
     service.promoPrice,
   );
 
   return (
-    <div>
-      <p className="text-[2.6rem] font-extrabold leading-none tracking-[-0.045em] sm:text-6xl">
+    <article
+      className={`flex flex-col rounded-3xl p-6 ${featured ? "sm:col-span-2 lg:col-span-1 lg:row-span-2 lg:p-8" : ""} ${look.card}`}
+    >
+      <div className="flex items-center gap-3">
+        <span
+          className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl ${look.icon}`}
+        >
+          <Icon className="h-5 w-5" />
+        </span>
+        <div className="min-w-0">
+          <h3 className="text-xl font-extrabold leading-tight tracking-tight">
+            {service.homeTitle}
+          </h3>
+          <p className={`text-sm leading-5 ${look.muted}`}>
+            {service.homeSubtitle}
+          </p>
+        </div>
+      </div>
+
+      <p
+        className={`mt-5 font-extrabold leading-none tracking-[-0.04em] ${featured ? "text-4xl lg:mt-8 lg:text-[2.75rem]" : "text-3xl"}`}
+      >
         {formatPrice(service.promoPrice)}
       </p>
       {discount > 0 && (
-        <p className="mt-3 flex flex-wrap items-center gap-2.5 text-sm font-semibold">
+        <p className="mt-2.5 flex flex-wrap items-center gap-2 text-sm font-semibold">
           <span className={`line-through ${look.muted}`}>
             {formatPrice(service.normalPrice)}
           </span>
-          <span className={`rounded-full px-2.5 py-1 font-bold ${look.badge}`}>
+          <span
+            className={`rounded-full px-2 py-0.5 text-xs font-bold ${look.badge}`}
+          >
             Promo {discount}%
           </span>
         </p>
       )}
-    </div>
-  );
-}
 
-function Highlights({ items, look }: { items: string[]; look: ServiceLook }) {
-  return (
-    <ul className="grid gap-x-6 gap-y-3 sm:grid-cols-2">
-      {items.map((item) => (
-        <li key={item} className="flex items-start gap-2.5">
-          <Check
-            aria-hidden="true"
-            strokeWidth={3}
-            className={`mt-1 h-4 w-4 shrink-0 ${look.check}`}
-          />
-          <span className="text-[15px] leading-6">{item}</span>
-        </li>
-      ))}
-    </ul>
+      <ul className={`mb-6 mt-5 grid gap-2 ${featured ? "lg:mt-8 lg:gap-3.5" : ""}`}>
+        {service.homeHighlights.map((item) => (
+          <li key={item} className="flex items-start gap-2.5">
+            <Check
+              aria-hidden="true"
+              strokeWidth={3}
+              className={`mt-1 h-4 w-4 shrink-0 ${look.check}`}
+            />
+            <span className="text-[15px] leading-6">{item}</span>
+          </li>
+        ))}
+      </ul>
+
+      {featured && (
+        <p
+          className={`mb-6 mt-auto hidden border-t border-white/15 pt-5 text-sm leading-6 lg:block ${look.muted}`}
+        >
+          {service.payment}
+        </p>
+      )}
+
+      <div
+        className={`flex items-center gap-2 ${featured ? "" : "mt-auto"}`}
+      >
+        <a
+          href={createServiceHref(service)}
+          target="_blank"
+          rel="noreferrer"
+          data-service={service.homeTitle}
+          aria-label={`Pilih ${service.homeTitle} lewat WhatsApp`}
+          className={`${cardButton} flex-1 ${look.button}`}
+        >
+          <MessageCircle className="h-4 w-4" />
+          Pilih
+        </a>
+        <Link
+          href={service.href}
+          aria-label={`Detail ${service.homeTitle}`}
+          className={`${cardButton} border ${look.outline}`}
+        >
+          Detail
+        </Link>
+      </div>
+    </article>
   );
 }
 
@@ -594,7 +615,7 @@ export default async function HomePage() {
 
       {/* SERVICES */}
       <section id="layanan">
-        <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
+        <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
           <div className="max-w-3xl">
             <h2 className={sectionTitle}>Pilih sesuai kebutuhanmu.</h2>
             <p className="mt-4 text-lg leading-8 text-slate-600">
@@ -603,74 +624,24 @@ export default async function HomePage() {
             </p>
           </div>
 
-          <div className="mt-10 grid gap-5 lg:gap-8">
-            {mainServices.map(({ service, icon: Icon, accent }, index) => {
-              const look = accent.popular ? featuredCard : plainCard;
-
-              return (
-                <article
-                  key={service.id}
-                  className={`stack-card grid gap-9 rounded-[2rem] p-6 sm:p-10 lg:min-h-[31rem] lg:grid-cols-2 lg:gap-14 lg:p-12 ${look.card}`}
-                  style={{ "--stack": index } as CSSProperties}
-                >
-                  <div className="flex flex-col">
-                    <div className="flex items-center gap-4">
-                      <span
-                        className={`grid h-14 w-14 shrink-0 place-items-center rounded-2xl ${look.icon}`}
-                      >
-                        <Icon className="h-7 w-7" />
-                      </span>
-                      <p className="font-semibold">
-                        {accent.popular ? "Favorit, " : ""}
-                        {accent.popular
-                          ? accent.label.toLowerCase()
-                          : accent.label}
-                      </p>
-                    </div>
-                    <h3 className="mt-6 text-4xl font-extrabold tracking-[-0.04em] sm:text-5xl">
-                      {service.homeTitle}
-                    </h3>
-                    <p className={`mb-8 mt-4 max-w-lg leading-7 ${look.muted}`}>
-                      {service.homeDescription}
-                    </p>
-                    <div className="mt-auto">
-                      <PriceBlock service={service} look={look} />
-                    </div>
-                  </div>
-                  <div className="flex flex-col justify-between gap-8">
-                    <Highlights items={service.homeHighlights} look={look} />
-                    <div className="flex flex-col gap-3 sm:flex-row">
-                      <a
-                        href={createServiceHref(service)}
-                        target="_blank"
-                        rel="noreferrer"
-                        data-service={service.homeTitle}
-                        className={`${primaryButton} flex-1 ${look.button}`}
-                      >
-                        <MessageCircle className="h-5 w-5" />
-                        Pilih Paket Ini
-                      </a>
-                      <Link
-                        href={service.href}
-                        className={`${primaryButton} border-2 ${look.outline}`}
-                      >
-                        Lihat detail
-                      </Link>
-                    </div>
-                  </div>
-                </article>
-              );
-            })}
+          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {mainServices.map(({ service, icon }) => (
+              <ServiceCard
+                key={service.id}
+                service={service}
+                icon={icon}
+                featured={service.id === "tuton"}
+              />
+            ))}
           </div>
 
-          <div className="mt-8 flex flex-col gap-5 rounded-[2rem] border border-slate-200 bg-white p-6 sm:p-8 lg:flex-row lg:items-center lg:justify-between">
+          <div className="mt-4 flex flex-col gap-5 rounded-3xl border border-slate-200 bg-white p-6 lg:flex-row lg:items-center lg:justify-between">
             <div className="max-w-2xl">
-              <h3 className="text-xl font-extrabold tracking-tight sm:text-2xl">
+              <h3 className="text-xl font-extrabold tracking-tight">
                 Belum tahu paket yang cocok?
               </h3>
               <p className="mt-2 leading-7 text-slate-700">
-                Kirim kebutuhanmu dulu. Admin akan bantu mengecek apakah lebih
-                cocok paket satu semester atau layanan per sesi.
+                Kirim kebutuhanmu dulu, admin bantu pilihkan.
               </p>
             </div>
             <a
