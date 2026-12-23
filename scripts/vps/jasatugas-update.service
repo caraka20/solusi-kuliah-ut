@@ -1,0 +1,12 @@
+[Unit]
+Description=Pasang versi terbaru jasatugas.mhsut.com
+After=network-online.target pm2-root.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+Environment=HOME=/root
+Environment=PM2_HOME=/root/.pm2
+ExecStart=/usr/local/sbin/jasatugas-update
+TimeoutStartSec=20min
+KillMode=process

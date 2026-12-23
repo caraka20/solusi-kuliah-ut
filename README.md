@@ -12,7 +12,7 @@ Website statis berbasis Next.js untuk `jasatugas.mhsut.com`. Seluruh konsultasi 
 - PDF.js canvas viewer
 - Data lokal TypeScript
 - PM2 + OpenLiteSpeed
-- GitHub Actions auto-deploy
+- Deploy otomatis: GitHub Actions memeriksa, VPS memasang
 
 ## Menjalankan secara lokal
 
@@ -61,14 +61,21 @@ Saat sesi selesai, ubah `active: false` agar artikel hilang dari daftar dan site
 
 Ganti file di `public/previews/`. Viewer merender PDF ke canvas, menyembunyikan text layer, menonaktifkan klik kanan, dan menampilkan watermark. Tidak ada perlindungan web yang 100% mencegah screenshot.
 
-## GitHub Actions secrets
+## Deploy otomatis
 
-Tambahkan secrets berikut pada repository:
+1. Push ke `main` menjalankan pemeriksaan di GitHub Actions (typecheck, lint, build).
+2. VPS mengecek `main` setiap 2 menit lewat `jasatugas-update.timer`. Setelah pemeriksaan lolos, VPS membangun versi baru di folder terpisah, mencadangkan database testimoni, lalu menukar versi. Bila pengecekan gagal, versi lama dikembalikan.
 
-- `VPS_HOST`
-- `VPS_USERNAME`
-- `VPS_PORT`
-- `VPS_SSH_KEY`
+GitHub tidak masuk ke VPS, jadi tidak perlu secrets SSH. File sumbernya ada di `scripts/vps/`. Setelah mengubahnya, pasang ulang di VPS:
+
+```bash
+cd /var/www/jasatugas.mhsut.com
+install -m 755 scripts/vps/jasatugas-update.sh /usr/local/sbin/jasatugas-update
+install -m 644 scripts/vps/jasatugas-update.service scripts/vps/jasatugas-update.timer /etc/systemd/system/
+systemctl daemon-reload && systemctl enable --now jasatugas-update.timer
+```
+
+Lihat catatannya dengan `journalctl -u jasatugas-update`.
 
 ## Persiapan VPS
 

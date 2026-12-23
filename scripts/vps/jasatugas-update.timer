@@ -1,0 +1,9 @@
+[Unit]
+Description=Cek versi terbaru jasatugas.mhsut.com
+
+[Timer]
+OnBootSec=3min
+OnUnitInactiveSec=2min
+
+[Install]
+WantedBy=timers.target
