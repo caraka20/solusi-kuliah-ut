@@ -38,11 +38,14 @@ type DepthCarouselProps<T extends { id: string }> = {
   /** Berhenti dari luar, misalnya saat gambar dibuka penuh. */
   paused?: boolean;
   onOpen: (item: T) => void;
-  renderItem: (item: T) => ReactNode;
+  /** `near` berarti kartu terlihat atau segera terlihat, jadi gambarnya perlu dimuat. */
+  renderItem: (item: T, near: boolean) => ReactNode;
 };
 
 const EDGE_LAYERS = [1, 2, 3];
 const DRAG_THRESHOLD = 6;
+/** Kartu terlihat sampai jarak 2, ditambah satu sebagai cadangan. */
+const NEAR_CARDS = 3;
 
 const clamp = (value: number, min: number, max: number) =>
   Math.min(max, Math.max(min, value));
@@ -418,7 +421,10 @@ export function DepthCarousel<T extends { id: string }>({
                 <div
                   className={`depth-face relative overflow-hidden ${radiusClassName}`}
                 >
-                  {renderItem(item)}
+                  {renderItem(
+                    item,
+                    Math.abs(offsetOf(index, active, total)) <= NEAR_CARDS,
+                  )}
                 </div>
               </li>
             ))}

@@ -37,17 +37,21 @@ export function ScreenshotCarousel({
         edgeClassName="bg-slate-700"
         paused={selected !== null}
         onOpen={setSelected}
-        renderItem={(item) => (
+        renderItem={(item, near) => (
           <div className="bg-slate-950 p-1.5">
-            <Image
-              src={item.image}
-              alt={item.label}
-              width={Math.max(item.width, 1)}
-              height={Math.max(item.height, 1)}
-              unoptimized
-              draggable={false}
-              className="aspect-[1080/2341] w-full rounded-[1.65rem] bg-slate-800 object-cover object-top"
-            />
+            <div className="aspect-[1080/2341] w-full overflow-hidden rounded-[1.65rem] bg-slate-800">
+              {near && (
+                <Image
+                  src={item.image}
+                  alt={item.label}
+                  width={Math.max(item.width, 1)}
+                  height={Math.max(item.height, 1)}
+                  unoptimized
+                  draggable={false}
+                  className="h-full w-full object-cover object-top"
+                />
+              )}
+            </div>
           </div>
         )}
       />
