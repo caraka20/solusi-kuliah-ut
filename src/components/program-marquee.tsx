@@ -3,7 +3,7 @@ import { programs } from "@/data/programs";
 /** Pita berjalan berisi program studi. Berhenti saat disentuh kursor. */
 export function ProgramMarquee() {
   return (
-    <div className="marquee relative z-10 -my-7 -rotate-[1.4deg] scale-[1.03] overflow-hidden bg-brand-700 py-4 text-white">
+    <div className="marquee overflow-hidden border-b border-slate-300 py-5 text-slate-600">
       <div className="marquee-track flex w-max">
         {[0, 1].map((copy) => (
           <ul
@@ -14,12 +14,12 @@ export function ProgramMarquee() {
             {programs.map((program) => (
               <li
                 key={program}
-                className="flex items-center whitespace-nowrap text-lg font-bold sm:text-xl"
+                className="flex items-center whitespace-nowrap text-base font-semibold sm:text-lg"
               >
                 {program}
                 <span
                   aria-hidden="true"
-                  className="mx-6 h-2.5 w-2.5 rounded-full bg-sun"
+                  className="mx-7 h-1 w-1 rounded-full bg-slate-400"
                 />
               </li>
             ))}

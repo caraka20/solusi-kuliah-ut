@@ -1,8 +1,4 @@
-import {
-  ArrowRight,
-  CheckCircle2,
-  MessageCircle,
-} from "lucide-react";
+import { MessageCircle } from "lucide-react";
 
 import {
   createWhatsAppUrl,
@@ -41,60 +37,23 @@ export function ArticleCTA({
     });
 
   return (
-    <aside className="not-prose mt-6 overflow-hidden rounded-[1.75rem] border border-brand-200 bg-gradient-to-br from-brand-50 via-white to-brand-50 shadow-sm">
-      <div className="p-6 sm:p-8">
-        <div className="flex items-center gap-2 text-xs font-black uppercase tracking-[0.14em] text-brand-700">
-          <MessageCircle className="h-4 w-4" />
-          Pembahasan lanjutan
-        </div>
-
-        <h2 className="mt-4 max-w-2xl text-2xl font-black leading-tight tracking-[-0.035em] text-slate-950 sm:text-3xl">
-          Masih ada soal berikutnya?
-        </h2>
-
-        <p className="mt-3 max-w-2xl leading-7 text-slate-600">
-          Kamu dapat melanjutkan pembahasan sesuai soal,
-          mata kuliah, dan instruksi Tuton yang sedang
-          dikerjakan.
-        </p>
-
-        <div className="mt-5 grid gap-2 text-sm font-semibold text-slate-700 sm:grid-cols-3">
-          <div className="flex items-center gap-2 rounded-xl bg-white/80 px-3 py-2.5">
-            <CheckCircle2 className="h-4 w-4 shrink-0 text-brand-600" />
-            Sesuai soal
-          </div>
-
-          <div className="flex items-center gap-2 rounded-xl bg-white/80 px-3 py-2.5">
-            <CheckCircle2 className="h-4 w-4 shrink-0 text-brand-600" />
-            Lebih terstruktur
-          </div>
-
-          <div className="flex items-center gap-2 rounded-xl bg-white/80 px-3 py-2.5">
-            <CheckCircle2 className="h-4 w-4 shrink-0 text-brand-600" />
-            Disesuaikan Tuton
-          </div>
-        </div>
-
-        <div className="mt-6 rounded-2xl border border-brand-100 bg-white p-4">
-          <p className="text-sm font-black leading-6 text-slate-950">
-            {articleTitle}
-          </p>
-
-          <p className="mt-1 text-xs font-semibold leading-5 text-slate-500">
-            {service}
-          </p>
-        </div>
-
-        <a
-          href={href}
-          target="_blank"
-          rel="noreferrer"
-          className="mt-6 inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl bg-brand-600 px-6 py-4 text-center font-black text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-brand-700 hover:shadow-md sm:w-auto"
-        >
-          Lanjutkan via WhatsApp
-          <ArrowRight className="h-5 w-5" />
-        </a>
-      </div>
+    <aside className="mt-6 rounded-3xl bg-navy px-6 py-9 text-white sm:px-12 sm:py-12">
+      <h2 className="text-3xl font-extrabold leading-tight tracking-[-0.03em]">
+        Masih ada soal berikutnya?
+      </h2>
+      <p className="mt-3 max-w-[60ch] leading-7 text-brand-50/90">
+        Kamu dapat melanjutkan pembahasan sesuai soal, mata kuliah, dan
+        instruksi Tuton yang sedang dikerjakan.
+      </p>
+      <a
+        href={href}
+        target="_blank"
+        rel="noreferrer"
+        className="mt-7 inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl bg-sun px-6 font-bold text-slate-950 transition-colors hover:bg-white sm:w-auto"
+      >
+        <MessageCircle aria-hidden="true" className="h-5 w-5" />
+        Lanjutkan via WhatsApp
+      </a>
     </aside>
   );
 }

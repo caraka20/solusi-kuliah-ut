@@ -1,5 +1,20 @@
 import Link from "next/link";
 
+import { pageTitle } from "@/components/service-page";
+
 export default function NotFound() {
-  return <section className="grid min-h-[60vh] place-items-center bg-slate-50 px-4 text-center"><div><p className="text-sm font-extrabold uppercase tracking-widest text-brand-700">404</p><h1 className="mt-3 text-4xl font-black text-slate-950">Halaman tidak ditemukan.</h1><p className="mt-4 text-slate-600">Mungkin artikel sesi sudah dinonaktifkan atau URL-nya berubah.</p><Link href="/" className="mt-7 inline-flex rounded-2xl bg-slate-950 px-5 py-3 font-extrabold text-white">Kembali ke Beranda</Link></div></section>;
+  return (
+    <section className="mx-auto flex min-h-[65vh] max-w-7xl flex-col items-start justify-center px-4 py-16 sm:px-6 lg:px-8">
+      <h1 className={`${pageTitle} max-w-3xl`}>Halaman tidak ditemukan.</h1>
+      <p className="mt-6 max-w-xl text-lg leading-8 text-slate-600">
+        Mungkin artikel sesi sudah dinonaktifkan atau alamatnya berubah.
+      </p>
+      <Link
+        href="/"
+        className="mt-9 inline-flex min-h-14 items-center rounded-2xl bg-navy px-6 font-bold text-white transition-colors hover:bg-slate-950"
+      >
+        Kembali ke beranda
+      </Link>
+    </section>
+  );
 }

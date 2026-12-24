@@ -41,14 +41,16 @@ export function UasResultGallery() {
       <div
         role="status"
         aria-label="Memuat hasil UAS"
-        className="h-[480px] animate-pulse rounded-3xl bg-slate-100"
-      />
+        className="grid h-[680px] place-items-center"
+      >
+        <span className="h-[555px] w-[256px] animate-pulse rounded-[2rem] bg-white/60" />
+      </div>
     );
   }
 
   if (items.length === 0) {
     return (
-      <p className="rounded-3xl border border-dashed border-slate-300 px-6 py-14 text-center text-slate-600">
+      <p className="px-6 py-28 text-center text-slate-600">
         Hasil nilai UAS belum tersedia.
       </p>
     );

@@ -193,7 +193,7 @@ export function GradeTestimonialsClient({
 
   return (
     <div className="min-w-0 overflow-hidden">
-        <div className="rounded-[1.75rem] border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+        <div className="rounded-3xl bg-white p-4 sm:p-6">
           <div className="grid min-w-0 gap-3 md:grid-cols-3">
             {/* SEARCH */}
             <div className="relative min-w-0">
@@ -407,7 +407,7 @@ export function GradeTestimonialsClient({
       {/* EMPTY STATE */}
       {filtered.length ===
         0 && (
-        <div className="mt-8 rounded-[1.75rem] border border-dashed border-slate-300 bg-white px-6 py-12 text-center">
+        <div className="mt-8 rounded-3xl border border-dashed border-slate-300 bg-white px-6 py-12 text-center">
           <div className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-slate-100 text-slate-400">
             <SearchIcon />
           </div>

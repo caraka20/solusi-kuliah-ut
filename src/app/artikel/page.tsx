@@ -1,19 +1,9 @@
 import type { Metadata } from "next";
+import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 
-import {
-  ArrowRight,
-  BookOpenText,
-  CalendarDays,
-  FileText,
-  GraduationCap,
-  Search,
-} from "lucide-react";
-
-import {
-  getAllArticles,
-  getArticleActivityLabel,
-} from "@/lib/mdx";
+import { pageTitle } from "@/components/service-page";
+import { getAllArticles, getArticleActivityLabel } from "@/lib/mdx";
 
 export const metadata: Metadata = {
   title: "Artikel Tuton UT",
@@ -27,132 +17,54 @@ export default function ArticleIndexPage() {
   });
 
   return (
-    <main className="min-h-screen">
-      <section className="border-b border-slate-200">
-        <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
-          <div className="max-w-3xl">
-            <div className="inline-flex items-center gap-2 rounded-full border border-brand-100 bg-brand-50 px-3 py-1.5 text-xs font-black uppercase tracking-[0.12em] text-brand-700">
-              <BookOpenText className="h-4 w-4" />
-              Artikel Tuton UT
-            </div>
+    <main className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
+      <h1 className={`${pageTitle} max-w-4xl`}>
+        Temukan soal dan arah pembahasan sesuai mata kuliahmu.
+      </h1>
+      <p className="mt-6 max-w-2xl text-lg leading-8 text-slate-600">
+        Setiap artikel menampilkan soal lengkap serta pembahasan awal untuk
+        membantu memahami arah pengerjaan.
+      </p>
 
-            <h1 className="mt-5 text-4xl font-black leading-tight tracking-[-0.045em] text-slate-950 sm:text-5xl">
-              Temukan soal dan arah pembahasan sesuai mata kuliahmu.
-            </h1>
-
-            <p className="mt-5 max-w-2xl text-base leading-8 text-slate-600 sm:text-lg">
-              Pilih berdasarkan mata kuliah, kode, jenis aktivitas,
-              dan sesi Tuton. Setiap artikel menampilkan soal lengkap
-              serta pembahasan awal untuk membantu memahami arah
-              pengerjaan.
-            </p>
-
-            <div className="mt-7 flex flex-wrap gap-3 text-sm font-bold text-slate-600">
-              <div className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">
-                <FileText className="h-4 w-4 text-brand-700" />
-                {articles.length} artikel tersedia
-              </div>
-
-              <div className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">
-                <GraduationCap className="h-4 w-4 text-brand-700" />
-                Diskusi & Tugas UT
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
-        <div className="mb-7 flex items-end justify-between gap-4">
-          <div>
-            <p className="text-xs font-black uppercase tracking-[0.14em] text-brand-700">
-              Artikel terbaru
-            </p>
-
-            <h2 className="mt-2 text-2xl font-black tracking-[-0.03em] text-slate-950 sm:text-3xl">
-              Pilih pembahasan yang kamu butuhkan
-            </h2>
-          </div>
-
-          <div className="hidden items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-500 sm:flex">
-            <Search className="h-4 w-4" />
-            Berdasarkan mata kuliah
-          </div>
-        </div>
-
-        {articles.length > 0 ? (
-          <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-            {articles.map(({ meta }) => {
-              const activityLabel =
-                getArticleActivityLabel(meta);
-
-              return (
-                <article
-                  key={meta.slug}
-                  className="group flex h-full flex-col overflow-hidden rounded-[1.75rem] border border-slate-200 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:border-brand-200 hover:shadow-xl"
-                >
-                  <div className="h-1.5 bg-gradient-to-r from-brand-600 via-brand-500 to-brand-400" />
-
-                  <div className="flex flex-1 flex-col p-5 sm:p-6">
-                    <div className="flex flex-wrap gap-2">
-                      <span className="rounded-full bg-brand-50 px-3 py-1 text-xs font-black text-brand-700">
-                        {activityLabel}
-                      </span>
-
-                      {meta.courseCode && (
-                        <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-black text-slate-600">
-                          {meta.courseCode}
-                        </span>
-                      )}
-                    </div>
-
-                    <div className="mt-5">
-                      <p className="text-sm font-extrabold text-slate-500">
-                        {meta.courseName}
-                      </p>
-
-                      <h3 className="mt-2 text-xl font-black leading-7 tracking-[-0.025em] text-slate-950 transition group-hover:text-brand-800">
-                        {meta.title}
-                      </h3>
-                    </div>
-
-                    <p className="mt-4 line-clamp-4 flex-1 text-sm leading-7 text-slate-600">
-                      {meta.summary}
-                    </p>
-
-                    <div className="mt-6 flex items-center justify-between border-t border-slate-100 pt-5">
-                      <div className="inline-flex items-center gap-2 text-xs font-bold text-slate-400">
-                        <CalendarDays className="h-4 w-4" />
-                        {meta.period}
-                      </div>
-
-                      <Link
-                        href={`/artikel/${meta.slug}`}
-                        className="inline-flex items-center gap-2 rounded-xl bg-slate-950 px-4 py-2.5 text-sm font-black text-white transition group-hover:bg-brand-700"
-                      >
-                        Lihat pembahasan
-                        <ArrowRight className="h-4 w-4" />
-                      </Link>
-                    </div>
-                  </div>
-                </article>
-              );
-            })}
-          </div>
-        ) : (
-          <div className="rounded-[2rem] border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
-            <FileText className="mx-auto h-9 w-9 text-slate-300" />
-
-            <h3 className="mt-4 text-lg font-black text-slate-900">
-              Belum ada artikel
-            </h3>
-
-            <p className="mt-2 text-sm leading-6 text-slate-500">
-              Artikel yang sudah dipublikasikan akan tampil di sini.
-            </p>
-          </div>
-        )}
-      </section>
+      {articles.length > 0 ? (
+        <ul className="mt-14 border-t border-slate-300">
+          {articles.map(({ meta }) => (
+            <li key={meta.slug} className="border-b border-slate-300">
+              <Link
+                href={`/artikel/${meta.slug}`}
+                className="group grid gap-3 py-8 md:grid-cols-[13rem_minmax(0,1fr)_auto] md:gap-10"
+              >
+                <div className="text-[15px] leading-6 text-slate-600">
+                  <p className="font-bold text-slate-800">{meta.courseName}</p>
+                  <p>
+                    {[meta.courseCode, getArticleActivityLabel(meta)]
+                      .filter(Boolean)
+                      .join(", ")}
+                  </p>
+                  <p>Periode {meta.period}</p>
+                </div>
+                <div className="min-w-0">
+                  <h2 className="text-2xl font-bold leading-8 tracking-[-0.025em] text-slate-950 transition-colors group-hover:text-brand-600">
+                    {meta.title}
+                  </h2>
+                  <p className="mt-3 line-clamp-2 max-w-[65ch] leading-7 text-slate-600">
+                    {meta.summary}
+                  </p>
+                </div>
+                <ArrowRight
+                  aria-hidden="true"
+                  className="hidden h-6 w-6 self-center text-navy transition-transform duration-300 group-hover:translate-x-2 md:block"
+                />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="mt-14 border-t border-slate-300 pt-8 text-lg text-slate-600">
+          Belum ada artikel. Artikel yang sudah dipublikasikan akan tampil di
+          sini.
+        </p>
+      )}
     </main>
   );
 }

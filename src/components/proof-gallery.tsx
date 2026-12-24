@@ -3,7 +3,8 @@
 import Image from "next/image";
 import { useState, type ReactNode } from "react";
 
-import { AutoCarousel } from "@/components/auto-carousel";
+import { DepthCarousel } from "@/components/depth-carousel";
+import { ProofDialog } from "@/components/proof-dialog";
 import { ScreenshotCarousel } from "@/components/screenshot-carousel";
 import { UasResultGallery } from "@/components/uas-result-gallery";
 import type { ChatTestimonial } from "@/types/chat-testimonial";
@@ -17,25 +18,10 @@ import type { KarilResultEntry } from "@/types/karil-result";
  * memakai desain Submission Status lama.
  */
 const tabs = [
-  [
-    "chat",
-    "Chat Pelanggan",
-  ],
-
-  [
-    "uas",
-    "Nilai UAS",
-  ],
-
-  [
-    "karil",
-    "KARIL",
-  ],
-
-  [
-    "metopen",
-    "Metode Penelitian",
-  ],
+  ["chat", "Chat", "Percakapan pelanggan lewat WhatsApp."],
+  ["uas", "Nilai UAS", "Tangkapan layar hasil nilai UAS."],
+  ["karil", "KARIL", "Status pengumpulan, similarity, dan AI score."],
+  ["metopen", "Metopen", "Status pengumpulan, similarity, dan AI score."],
 ] as const;
 
 type TabId =
@@ -53,6 +39,10 @@ type ProofGalleryProps = {
 
   initialTab?:
     TabId;
+
+  /** Judul bagian, tampil di atas daftar kategori. */
+  intro?:
+    ReactNode;
 };
 
 type StatusRowProps = {
@@ -262,77 +252,123 @@ export function ProofGallery({
   metopenResults = [],
   chatTestimonials = [],
   initialTab = "chat",
+  intro,
 }: ProofGalleryProps) {
   const [tab, setTab] = useState<TabId>(initialTab);
+  const [opened, setOpened] = useState<KarilResultEntry | null>(null);
 
   const counts: Record<TabId, number | string> = {
     chat: chatTestimonials.length,
-    uas: "Baru",
+    uas: "",
     karil: karilResults.length,
     metopen: metopenResults.length,
   };
+  // Halaman yang tidak memuat suatu kategori tidak menampilkan tab kosong.
+  const shownTabs = tabs.filter(
+    ([id]) => counts[id] !== 0 || id === initialTab,
+  );
   const submissions = tab === "metopen" ? metopenResults : karilResults;
   const submissionLabel =
     tab === "metopen" ? "Hasil Metode Penelitian" : "Hasil KARIL";
 
   return (
-    <div className="min-w-0">
-      <div className="flex min-w-0 gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        {tabs.map(([id, label]) => (
-          <button
-            key={id}
-            type="button"
-            aria-pressed={tab === id}
-            onClick={() => setTab(id)}
-            className={`min-h-11 shrink-0 rounded-full border px-4 transition ${
-              tab === id
-                ? "border-navy bg-navy text-white"
-                : "border-slate-200 bg-white text-slate-700 hover:border-navy hover:text-navy"
-            }`}
-          >
-            <span className="text-[15px] font-bold">{label}</span>
-            <span className="ml-2 text-sm opacity-75">{counts[id]}</span>
-          </button>
-        ))}
+    <div className="grid min-w-0 gap-8 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] lg:items-center lg:gap-14">
+      <div className="min-w-0">
+        {intro && <div>{intro}</div>}
+        <div
+          role="group"
+          aria-label="Kategori bukti"
+          className={`flex justify-between gap-4 border-b border-slate-400/50 lg:block lg:border-b-0 ${intro ? "mt-8 lg:mt-12" : ""}`}
+        >
+          {shownTabs.map(([id, label, description]) => {
+            const selected = tab === id;
+
+            return (
+              <button
+                key={id}
+                type="button"
+                aria-pressed={selected}
+                onClick={() => setTab(id)}
+                className={`group -mb-px min-h-12 cursor-pointer border-b-2 text-left transition-colors lg:mb-0 lg:block lg:w-full lg:border-b-0 lg:border-t lg:border-slate-400/50 lg:py-4 ${
+                  selected
+                    ? "border-navy text-navy"
+                    : "border-transparent text-slate-600 hover:text-navy"
+                }`}
+              >
+                <span className="flex items-baseline justify-between gap-4">
+                  <span className="whitespace-nowrap text-[15px] font-bold lg:text-xl lg:tracking-tight">
+                    {label}
+                  </span>
+                  <span className="hidden text-sm tabular-nums lg:inline">
+                    {counts[id]}
+                  </span>
+                </span>
+                {/* Keterangan membuka halus pada kategori yang dipilih. */}
+                <span
+                  className={`hidden transition-[grid-template-rows,opacity] duration-500 ease-out lg:grid ${
+                    selected
+                      ? "grid-rows-[1fr] opacity-100"
+                      : "grid-rows-[0fr] opacity-0"
+                  }`}
+                >
+                  <span className="overflow-hidden text-[15px] leading-6 text-slate-600">
+                    <span className="block pt-1">{description}</span>
+                  </span>
+                </span>
+              </button>
+            );
+          })}
+        </div>
       </div>
 
-      <div className="mt-6">
-        {tab === "uas" ? (
-          <UasResultGallery />
-        ) : tab === "chat" ? (
-          chatTestimonials.length > 0 ? (
-            <ScreenshotCarousel
-              items={chatTestimonials}
-              label="Chat pelanggan"
-            />
-          ) : (
-            <EmptyProof label="Chat pelanggan" />
-          )
-        ) : submissions.length > 0 ? (
-          <AutoCarousel
-            key={tab}
-            items={submissions}
-            label={submissionLabel}
-            itemClassName="w-[84vw] max-w-[640px]"
-            secondsPerItem={14}
-            minPerLoop={4}
-            renderItem={(entry) => (
-              <div className="h-full overflow-hidden rounded-3xl border border-slate-200 bg-white">
-                <SubmissionCard entry={entry} />
-              </div>
-            )}
-          />
+      <div className="min-w-0">
+      {tab === "uas" ? (
+        <UasResultGallery />
+      ) : tab === "chat" ? (
+        chatTestimonials.length > 0 ? (
+          <ScreenshotCarousel items={chatTestimonials} label="Chat pelanggan" />
         ) : (
-          <EmptyProof label={submissionLabel} />
-        )}
+          <EmptyProof label="Chat pelanggan" />
+        )
+      ) : submissions.length > 0 ? (
+        <DepthCarousel
+          key={tab}
+          items={submissions}
+          label={submissionLabel}
+          getTitle={() => submissionLabel}
+          itemClassName="w-[min(80vw,500px)]"
+          radiusClassName="rounded-2xl"
+          edgeClassName="bg-slate-300"
+          step={84}
+          angle={16}
+          paused={opened !== null}
+          onOpen={setOpened}
+          renderItem={(entry) => (
+            <div className="[zoom:.8] sm:[zoom:.72]">
+              <SubmissionCard entry={entry} />
+            </div>
+          )}
+        />
+      ) : (
+        <EmptyProof label={submissionLabel} />
+      )}
       </div>
+
+      <ProofDialog
+        open={opened !== null}
+        title={submissionLabel}
+        onClose={() => setOpened(null)}
+        widthClassName="w-[min(96vw,900px)]"
+      >
+        {opened && <SubmissionCard entry={opened} />}
+      </ProofDialog>
     </div>
   );
 }
 
 function EmptyProof({ label }: { label: string }) {
   return (
-    <p className="rounded-3xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center text-slate-600">
+    <p className="px-6 py-28 text-center text-slate-600">
       {label} belum tersedia.
     </p>
   );

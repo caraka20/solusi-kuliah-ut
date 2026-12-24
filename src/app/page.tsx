@@ -661,21 +661,17 @@ export default async function HomePage() {
       {/* PROOF */}
       <section id="bukti-hasil" className="bg-mist">
         <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
-          <div className="max-w-3xl">
-            <h2 className={sectionTitle}>Lihat bukti sebelum memilih layanan.</h2>
-            <p className="mt-4 text-lg leading-8 text-slate-700">
-              Mulai dari chat pelanggan, lalu buka tab KARIL dan Metode
-              Penelitian untuk melihat hasil lainnya.
-            </p>
-          </div>
-          <Reveal className="mt-10 overflow-hidden rounded-[2rem] bg-white p-3 sm:p-6">
-            <ProofGallery
-              karilResults={karilResults}
-              metopenResults={metopenResults}
-              chatTestimonials={chatTestimonials}
-              initialTab="chat"
-            />
-          </Reveal>
+          <ProofGallery
+            karilResults={karilResults}
+            metopenResults={metopenResults}
+            chatTestimonials={chatTestimonials}
+            initialTab="chat"
+            intro={
+              <h2 className="text-balance text-[2rem] font-extrabold leading-[1.1] tracking-[-0.035em] sm:text-[2.6rem]">
+                Lihat bukti sebelum memilih layanan.
+              </h2>
+            }
+          />
         </div>
       </section>
 

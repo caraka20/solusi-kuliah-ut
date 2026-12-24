@@ -1,6 +1,6 @@
 export function ArticleLockedPreview() {
   return (
-    <section className="not-prose my-8 overflow-hidden rounded-[1.75rem] border border-slate-200 bg-white shadow-sm">
+    <section className="not-prose my-8 overflow-hidden rounded-2xl border border-slate-200 bg-white">
       <div className="relative min-h-[230px] overflow-hidden p-6">
         <div
           aria-hidden="true"
@@ -16,7 +16,7 @@ export function ArticleLockedPreview() {
         </div>
 
         <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-b from-white/20 via-white/75 to-white px-5">
-          <div className="max-w-md rounded-[1.5rem] border border-white bg-white/95 p-6 text-center shadow-xl backdrop-blur">
+          <div className="max-w-md p-6 text-center">
             <span className="mx-auto grid h-11 w-11 place-items-center rounded-2xl bg-brand-50 text-brand-700">
               <svg
                 aria-hidden="true"

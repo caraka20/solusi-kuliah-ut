@@ -8,16 +8,19 @@ const documents = [
   {
     id: "tuton",
     title: "Contoh Tuton",
+    tab: "Tuton",
     file: "/api/contoh-hasil/tuton/tuton-manajemen-01",
   },
   {
     id: "karil",
     title: "Contoh KARIL",
+    tab: "KARIL",
     file: "/api/contoh-hasil/karil/karil-manajemen-01",
   },
   {
     id: "metopen",
     title: "Contoh Metode Penelitian",
+    tab: "Metode Penelitian",
     file: "/api/contoh-hasil/metopen/metopen-manajemen-01",
   },
 ] as const;
@@ -35,7 +38,7 @@ export function PdfGallery() {
 
   return (
     <div className="min-w-0">
-      <div className="mb-6 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <div className="mb-8 flex gap-6 border-b border-slate-300 sm:gap-9">
         {documents.map((document) => {
           const isActive =
             active.id === document.id;
@@ -44,17 +47,18 @@ export function PdfGallery() {
             <button
               key={document.id}
               type="button"
+              aria-pressed={isActive}
               onClick={() =>
                 setActive(document)
               }
               className={[
-                "shrink-0 rounded-full border px-5 py-3 text-sm font-bold transition",
+                "-mb-px min-h-12 cursor-pointer border-b-2 text-[15px] font-bold transition-colors sm:text-base",
                 isActive
-                  ? "border-brand-700 bg-brand-700 text-white shadow-sm"
-                  : "border-slate-200 bg-white text-slate-700 hover:border-brand-400 hover:text-brand-700",
+                  ? "border-navy text-navy"
+                  : "border-transparent text-slate-600 hover:text-navy",
               ].join(" ")}
             >
-              {document.title}
+              {document.tab}
             </button>
           );
         })}
